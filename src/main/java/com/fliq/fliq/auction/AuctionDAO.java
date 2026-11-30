@@ -1,15 +1,61 @@
 package com.fliq.fliq.auction;
 
+import com.fliq.fliq.MyBatisDB;
+import org.apache.ibatis.session.SqlSession;
+
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 public class AuctionDAO {
+
     public static final AuctionDAO ADAO = new AuctionDAO();
 
     private AuctionDAO() {
     }
 
-
+    // 경매 목록 불러오기
     public void selectAuctionList(HttpServletRequest request) {
-        
+
+        try (SqlSession sqlS = MyBatisDB.connect()) {
+            List<AuctionDTO> auctions =
+                    sqlS.selectList("auctionSql.selectAuctionList");
+
+            request.setAttribute("auctions", auctions);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("msg", "경매 목록을 불러오지 못했습니다.");
+        }
+    }
+
+    // 누른 상품의 상세페이지 보여주기
+    public void selectAuction(HttpServletRequest request) {
+
+        long productId;
+
+        try {
+            // int에 담기 너무 큰숫자라 long으로 담는다
+            productId = Long.parseLong(request.getParameter("productId"));
+        } catch (NumberFormatException e) {
+            request.setAttribute("msg", "상품 번호를 확인해 주세요.");
+            return;
+        }
+
+        try (SqlSession sqlS = MyBatisDB.connect()) {
+            AuctionDTO auction =
+                    sqlS.selectOne("auctionSql.selectAuction", productId);
+
+            // 해당경매항목이 비어있을경우
+            if (auction == null) {
+                request.setAttribute("msg", "해당 경매 상품을 찾을 수 없습니다.");
+                return;
+            }
+
+            request.setAttribute("auction", auction);
+            // 오류가 생겼을경우
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("msg", "경매 상세를 불러오지 못했습니다.");
+        }
     }
 }

@@ -39,7 +39,7 @@ public class ProductDetailC extends HttpServlet {
             return;
         }
 
-        request.getRequestDispatcher("/WEB-INF/views/product-detail.jsp")
+        request.getRequestDispatcher("/views/product-detail.jsp")
                 .forward(request, response);
     }
 }

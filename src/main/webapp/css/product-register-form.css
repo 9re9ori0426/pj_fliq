@@ -203,3 +203,17 @@
         gap: 18px;
     }
 }
+.register-card {
+    border-top: 1px solid var(--fliq-line);
+    border-radius: 16px;
+}
+
+.register-sale {
+    border-radius: 12px;
+    background: var(--fliq-surface);
+}
+
+.product-edit {
+    max-width: 680px;
+    margin: 0 auto;
+}

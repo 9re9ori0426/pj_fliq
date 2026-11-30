@@ -52,28 +52,27 @@ public class SignupDAO {
     }
 
     public static void login(HttpServletRequest request) {
-        // FLIQ에서는 이메일이 로그인 아이디다.
-        String u_email = request.getParameter("u_email");
+        // 아이디와 패스워드로 로그인.
+        String u_nickname = request.getParameter("u_nickname");
         String u_password = request.getParameter("u_password");
 
-        if (u_email == null || u_email.isEmpty()
+        if (u_nickname == null || u_nickname.isEmpty()
                 || u_password == null || u_password.isEmpty()) {
-            request.setAttribute("msg", "이메일과 비밀번호를 입력해주세요.");
+            request.setAttribute("msg", "닉네임과 비밀번호를 입력해주세요.");
             return;
         }
 
         try (SqlSession sqlS = MyBatisDB.connect()) {
             // ResultSet 대신 MyBatis가 SignupDTO에 조회 결과를 담는다.
-            SignupDTO users = sqlS.selectOne("fliqSql.findUserByEmail", u_email);
+            SignupDTO users = sqlS.selectOne("fliqSql.selectLoginUser", u_nickname);
 
             if (users == null) {
-                request.setAttribute("msg", "등록된 이메일이 없습니다.");
+                request.setAttribute("msg", "등록된 닉네임이 없습니다.");
             } else if (!u_password.equals(users.getU_password())) {
                 request.setAttribute("msg", "비밀번호가 일치하지 않습니다.");
             } else {
-                // 세션에는 비밀번호를 제외한 회원 정보만 보관한다.
+                // 세션에 보관 (보안이슈는 신경 안쓰기로해서 비밀번호도 넘김)
                 SignupDTO sessionUser = new SignupDTO(
-                        // 비밀번호는 넘기지않는다 (보안이슈)
                         users.getU_id(), users.getU_email(), users.getU_password(), users.getU_nickname());
 
                 HttpSession hs = request.getSession();
@@ -98,6 +97,7 @@ public class SignupDAO {
         request.setAttribute("msg", "로그아웃했습니다.");
     }
 
+    // 혹시나라도 회원수정기능이 생긴다면 만드는로직 생기지않는다면 지워도됨!
     public static void editUser(HttpServletRequest request) {
         HttpSession hs = request.getSession(false);
         SignupDTO user = hs == null ? null : (SignupDTO) hs.getAttribute("user");
@@ -130,6 +130,7 @@ public class SignupDAO {
         }
     }
 
+    // 이거역시 회원탈퇴기능을 만들거면 쓰는거고 안쓸거면 삭제해도됨~
     public static void deleteUser(HttpServletRequest request) {
         HttpSession hs = request.getSession(false);
         SignupDTO user = hs == null ? null : (SignupDTO) hs.getAttribute("user");

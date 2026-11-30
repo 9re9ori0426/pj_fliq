@@ -30,13 +30,13 @@
             </label>
 
             <label class="fliq-auth__field">
-                비밀번호
-                <input type="password" name="u_password" autocomplete="new-password">
+                닉네임
+                <input type="text" name="u_nickname" autocomplete="nickname">
             </label>
 
             <label class="fliq-auth__field">
-                닉네임
-                <input type="text" name="u_nickname" autocomplete="nickname">
+                비밀번호
+                <input type="password" name="u_password" autocomplete="new-password">
             </label>
 
             <button type="submit" class="fliq-button fliq-button--primary fliq-auth__submit">가입하기</button>

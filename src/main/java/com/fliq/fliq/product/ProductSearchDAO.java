@@ -16,13 +16,32 @@ public class ProductSearchDAO {
 
     public void listProducts(HttpServletRequest request, boolean saleOnly) throws IOException {
         SqlSession ss = MyBatisDB.connect();
+
         try {
             List<ProductSearchDTO> products;
+
+            // 일반판매 메뉴에서 들어오면 일반판매 상품만 조회한다.
             if (saleOnly) {
                 products = ss.selectList("productMapper.getSaleProducts");
             } else {
                 products = ss.selectList("productMapper.getAllProducts");
             }
+
+            request.setAttribute("products", products);
+        } finally {
+            ss.close();
+        }
+    }
+
+    public void listMyProducts(HttpServletRequest request, long sellerId) throws IOException {
+        SqlSession ss = MyBatisDB.connect();
+
+        try {
+            // 컨트롤러가 넘긴 로그인 회원 번호로 그 회원의 상품을 조회한다.
+            List<ProductSearchDTO> products =
+                    ss.selectList("productMapper.getMyProducts", sellerId);
+
+            // 기존 JSP가 ${products}로 조회 결과를 읽는다.
             request.setAttribute("products", products);
         } finally {
             ss.close();

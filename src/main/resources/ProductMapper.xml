@@ -2,7 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
 <mapper namespace="productMapper">
+
     <select id="getAllProducts"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
         SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
@@ -11,6 +13,7 @@
         WHERE p.p_sale_status != 'DELETED'
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
+
     <select id="getSaleProducts"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
         SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
@@ -20,7 +23,9 @@
         AND p.p_sale_type = 'SALE'
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
-    <select id="searchProducts" parameterType="String" resultType="com.fliq.fliq.product.ProductSearchDTO">
+
+    <select id="searchProducts" parameterType="String"
+            resultType="com.fliq.fliq.product.ProductSearchDTO">
         SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
         FROM product p
         <!-- 사진이 없는 상품도 목록에 남긴다. -->
@@ -29,9 +34,12 @@
         AND (p.p_title LIKE #{pattern} OR p.p_description LIKE #{pattern})
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
-    <select id="selectAllCategory" resultType="com.fliq.fliq.productregister.CategoryDTO">
-        select * from CATEGORY
+
+    <select id="selectAllCategory"
+            resultType="com.fliq.fliq.productregister.CategoryDTO">
+        SELECT * FROM category
     </select>
+
     <insert id="insertProductImage"
             parameterType="com.fliq.fliq.productregister.ProductRegisterDTO">
         INSERT INTO product_image (pi_product_id, pi_storage)
@@ -43,13 +51,18 @@
         <selectKey keyProperty="p_id" resultType="int" order="BEFORE">
             SELECT product_seq.NEXTVAL FROM dual
         </selectKey>
-        INSERT INTO product (p_id, p_users_id, p_category_id, p_sale_type, p_trade_ok, p_title, p_description,
-        p_sale_price) VALUES (
-        #{p_id}, #{p_users_id}, #{p_category_id}, 'SALE',
-        #{p_trade_ok}, #{p_title}, #{p_description},
-        #{p_sale_price})
 
+        INSERT INTO product (
+        p_id, p_users_id, p_category_id, p_sale_type,
+        p_trade_ok, p_title, p_description, p_sale_price
+        )
+        VALUES (
+        #{p_id}, #{p_users_id}, #{p_category_id}, 'SALE',
+        #{p_trade_ok}, #{p_title}, #{p_description, jdbcType=VARCHAR},
+        #{p_sale_price}
+        )
     </insert>
+
     <select id="selectProductDetail"
             resultType="com.fliq.fliq.product.ProductDetailDTO">
         SELECT p.p_id, p.p_title, p.p_description, p.p_sale_price,
@@ -60,4 +73,51 @@
         AND p.p_sale_type = 'SALE'
         AND p.p_sale_status != 'DELETED'
     </select>
+
+    <select id="getMyProducts" parameterType="long"
+            resultType="com.fliq.fliq.product.ProductSearchDTO">
+        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price,
+        p.p_sale_status, i.pi_storage
+        FROM product p
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        WHERE p.p_users_id = #{sellerId}
+        AND p.p_sale_status != 'DELETED'
+        ORDER BY p.p_created_at DESC, p.p_id DESC
+    </select>
+
+    <!-- 수정 폼을 열 때 상품 번호와 로그인 회원 번호를 함께 확인한다. -->
+    <select id="getMyEditableProduct"
+            resultType="com.fliq.fliq.product.ProductDetailDTO">
+        SELECT p_id, p_title, p_description, p_sale_price
+        FROM product
+        WHERE p_id = #{p_id}
+        AND p_users_id = #{p_users_id}
+        AND p_sale_type = 'SALE'
+        AND p_sale_status = 'AVAILABLE'
+    </select>
+
+    <update id="updateMyProduct">
+        UPDATE product
+        SET p_title = #{p_title},
+        p_description = #{p_description, jdbcType=VARCHAR},
+        p_sale_price = #{p_sale_price},
+        p_updated_at = SYSTIMESTAMP
+        WHERE p_id = #{p_id}
+        AND p_users_id = #{p_users_id}
+        AND p_sale_type = 'SALE'
+        AND p_sale_status = 'AVAILABLE'
+    </update>
+
+    <!-- 다른 테이블에서 참조하는 상품 번호를 보존하고 삭제 시각을 기록한다. -->
+    <update id="deleteMyProduct">
+        UPDATE product
+        SET p_sale_status = 'DELETED',
+        p_updated_at = SYSTIMESTAMP,
+        p_deleted_at = SYSTIMESTAMP
+        WHERE p_id = #{p_id}
+        AND p_users_id = #{p_users_id}
+        AND p_sale_type = 'SALE'
+        AND p_sale_status = 'AVAILABLE'
+    </update>
+
 </mapper>
