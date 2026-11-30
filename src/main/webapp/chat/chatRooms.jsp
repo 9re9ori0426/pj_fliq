@@ -23,18 +23,20 @@
                 </c:when>
                 <c:otherwise>사진 없음</c:otherwise>
             </c:choose>
+            <br>
 
             <strong><c:out value="${room.p_title}"/></strong>
+            <br>
 
             <c:choose>
                 <c:when test="${not empty room.display_price}">
-                    <c:out value="${room.price_label}"/><br>
+                    <c:out value="${room.price_label}"/> :
                     <fmt:formatNumber value="${room.display_price}" pattern="#,###"/>원 <br>
                 </c:when>
                 <c:otherwise>가격 정보 없음</c:otherwise>
             </c:choose>
 
-            <span>판매 상태 <c:out value="${room.p_sale_status}"/></span>
+            <span>판매 상태 : <c:out value="${room.p_sale_status}"/></span><br>
             <span>채팅방 <c:out value="${room.cr_id}"/>번</span>
         </li>
     </c:forEach>
