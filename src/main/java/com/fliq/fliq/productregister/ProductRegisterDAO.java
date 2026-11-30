@@ -8,22 +8,21 @@ import org.apache.ibatis.session.SqlSession;
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.nio.file.Files;
+import java.util.Map;
 
 public class ProductRegisterDAO {
 
-    // 컨트롤러가 로그인 세션에서 꺼낸 회원 번호를 sellerId로 받는다.
     public static boolean addProduct(HttpServletRequest request, long sellerId) {
         SqlSession ss = null;
         File uploadDir = null;
-        File imageFile = null;
+        String uploadedPublicId = null;
         boolean commitStarted = false;
 
         try {
-            // 첨부 파일을 읽는 동안 사용할 임시 폴더를 만든다.
+            // 폼에서 받은 사진을 업로드하기 전까지 임시 폴더에 보관한다.
             uploadDir = Files.createTempDirectory("fliq-product-").toFile();
 
-            // 상품 정보와 첨부 파일이 함께 들어오는 폼을 읽는다.
-            // 등록 요청 전체는 5MB까지 받는다.
+            // 사진과 상품 정보가 함께 들어오는 요청을 읽는다. 요청 전체는 5MB까지 받는다.
             MultipartRequest mr = new MultipartRequest(
                     request, uploadDir.getAbsolutePath(),
                     5 * 1024 * 1024, "UTF-8", new DefaultFileRenamePolicy()
@@ -38,7 +37,6 @@ public class ProductRegisterDAO {
             }
             title = title.trim();
 
-            // 비어 있는 설명은 매퍼에서 문자 타입의 NULL로 저장한다.
             if (description != null && description.trim().isEmpty()) {
                 description = null;
             }
@@ -47,11 +45,11 @@ public class ProductRegisterDAO {
                 return false;
             }
 
-            // 폼에서 문자열로 받은 카테고리 번호와 판매가를 숫자로 바꾼다.
             long categoryId = Long.parseLong(mr.getParameter("categoryId"));
             long price = Long.parseLong(mr.getParameter("price"));
             String productType = mr.getParameter("productType");
             String tradeOk = mr.getParameter("trade");
+
             if (categoryId <= 0 || price < 0 || price > 9999999999L) {
                 request.setAttribute("error", "카테고리 번호와 판매가 범위를 확인해 주세요.");
                 return false;
@@ -59,14 +57,23 @@ public class ProductRegisterDAO {
 
             ss = MyBatisDB.connect();
 
-
-
-            // JSP의 name="file"로 올라온 사진이 있으면 공개 이미지 폴더에 보관한다.
+            // 사진을 첨부했을 때만 Cloudinary에 업로드한다.
             File uploadedFile = mr.getFile("file");
             String imagePath = null;
+
             if (uploadedFile != null) {
-                imageFile = ProductRegisterImage.save(request, uploadedFile);
-                imagePath = "productFile/" + imageFile.getName();
+                Map<?, ?> result = ProductRegisterImage.upload(uploadedFile);
+
+                // public_id는 실패 시 정리용이고 secure_url은 DB에 저장할 사진 주소다.
+                uploadedPublicId = (String) result.get("public_id");
+                imagePath = (String) result.get("secure_url");
+
+                // HTTPS 주소가 Oracle의 pi_storage 컬럼에 들어갈 수 있는지 확인한다.
+                if (imagePath == null || !imagePath.startsWith("https://")
+                        || imagePath.length() > 255) {
+                    request.setAttribute("error", "대표 이미지 주소를 저장할 수 없습니다.");
+                    return false;
+                }
             }
 
             ProductRegisterDTO product = new ProductRegisterDTO();
@@ -79,18 +86,14 @@ public class ProductRegisterDAO {
             product.setP_sale_price(price);
             product.setPi_storage(imagePath);
 
-            System.out.println(product);
-
             if (ss.insert("productMapper.insertProduct", product) == 1) {
-//                 상품이 먼저 있어야 그 상품 번호를 PRODUCT_IMAGE에서 참조할 수 있다.
-                int p_id = product.getP_id();
-                product.setPi_product_id(p_id);
+                // 상품 INSERT의 selectKey가 채운 p_id로 사진 행을 연결한다.
                 if (imagePath != null && ss.insert("productMapper.insertProductImage", product) != 1) {
                     request.setAttribute("error", "대표 이미지 정보를 저장하지 못했습니다.");
                     return false;
                 }
 
-//                 상품과 이미지 경로를 한 번에 확정한다.
+                // 상품 정보와 사진 주소를 함께 저장한다.
                 commitStarted = true;
                 ss.commit();
                 System.out.println("add complete");
@@ -106,14 +109,14 @@ public class ProductRegisterDAO {
             e.printStackTrace();
         } finally {
             try {
-//                 커밋되지 않은 INSERT는 세션을 닫을 때 롤백된다.
+                // 커밋되지 않은 변경은 세션을 닫을 때 롤백된다.
                 if (ss != null) {
                     ss.close();
                 }
             } finally {
-//                 DB가 커밋을 받기 전에 실패한 경우 새로 만든 이미지도 지운다.
-                if (!commitStarted && imageFile != null) {
-                    ProductRegisterImage.delete(imageFile);
+                // 커밋을 시작하기 전에 실패했으면 이번에 올린 클라우드 사진을 정리한다.
+                if (!commitStarted && uploadedPublicId != null) {
+                    ProductRegisterImage.deleteUploadedImage(uploadedPublicId);
                 }
                 ProductRegisterImage.clearUploads(uploadDir);
             }
@@ -124,14 +127,10 @@ public class ProductRegisterDAO {
     }
 
     public static void selectAllCategory(HttpServletRequest request) {
-
         try (SqlSession ss = MyBatisDB.connect()) {
-           request.setAttribute("categories",ss.selectList("productMapper.selectAllCategory"));
-            System.out.println(request.getAttribute("categories"));
+            request.setAttribute("categories", ss.selectList("productMapper.selectAllCategory"));
         } catch (Exception e) {
             e.printStackTrace();
         }
-
-
     }
 }

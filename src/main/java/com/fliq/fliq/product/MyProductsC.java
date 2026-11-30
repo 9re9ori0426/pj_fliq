@@ -1,0 +1,138 @@
+package com.fliq.fliq.product;
+
+import com.fliq.fliq.signup.SignupDTO;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import java.io.IOException;
+import java.util.UUID;
+
+@WebServlet("/my-products")
+public class MyProductsC extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("user") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        SignupDTO user = (SignupDTO) session.getAttribute("user");
+
+        // 수정·삭제 폼에서 보낼 무작위 확인값을 세션에 저장한다.
+        if (session.getAttribute("productManageToken") == null) {
+            session.setAttribute("productManageToken", UUID.randomUUID().toString());
+        }
+
+        if (request.getParameter("productId") == null) {
+            ProductSearchDAO.PDAO.listMyProducts(request, user.getU_id());
+            request.setAttribute("myProducts", true);
+            request.getRequestDispatcher("/index.jsp").forward(request, response);
+            return;
+        }
+
+        ProductDetailDTO key = new ProductDetailDTO();
+        try {
+            key.setP_id(readProductId(request));
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        key.setP_users_id(user.getU_id());
+
+        ProductDetailDTO product = ProductDetailDAO.LDAO.getMyEditableProduct(key);
+
+        if (product == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        request.setAttribute("product", product);
+        request.getRequestDispatcher("/views/product-edit.jsp")
+                .forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("user") == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        SignupDTO user = (SignupDTO) session.getAttribute("user");
+
+        // 세션의 확인값과 일치하는 수정·삭제 요청만 처리한다.
+        String token = (String) session.getAttribute("productManageToken");
+        if (token == null || !token.equals(request.getParameter("token"))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
+        String action = request.getParameter("action");
+        boolean delete = "delete".equals(action);
+
+        if (!delete && !"update".equals(action)) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
+        ProductDetailDTO product = new ProductDetailDTO();
+        product.setP_users_id(user.getU_id());
+
+        try {
+            product.setP_id(readProductId(request));
+
+            // 상품명·설명·가격은 수정 요청에서 읽는다.
+            if (!delete) {
+                String title = request.getParameter("title");
+                String description = request.getParameter("description");
+                long price = Long.parseLong(request.getParameter("price"));
+
+                if (title == null || title.trim().isEmpty() || title.trim().length() > 30
+                        || (description != null && description.length() > 500)
+                        || price < 0 || price > 9999999999L) {
+                    response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                            "상품 입력값을 확인해 주세요.");
+                    return;
+                }
+
+                product.setP_title(title.trim());
+                product.setP_description(description);
+                product.setP_sale_price(price);
+            }
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "상품 번호 또는 가격을 확인해 주세요.");
+            return;
+        }
+
+        if (!ProductDetailDAO.LDAO.saveMyProduct(product, delete)) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND,
+                    "관리할 수 있는 상품을 찾지 못했습니다.");
+            return;
+        }
+
+        // 저장이 끝나면 목록을 새로 조회한다.
+        response.sendRedirect(request.getContextPath() + "/my-products");
+    }
+
+    private long readProductId(HttpServletRequest request) {
+        long id = Long.parseLong(request.getParameter("productId"));
+
+        if (id <= 0) {
+            throw new NumberFormatException();
+        }
+
+        return id;
+    }
+}

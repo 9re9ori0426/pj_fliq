@@ -31,13 +31,17 @@
 }
 
 .fliq-product-grid--feed .fliq-card {
+    /* 상세 링크와 케밥 메뉴의 위치 기준을 이 카드로 잡는다. */
+    position: relative;
     display: flex;
     flex-direction: column;
 }
 
-.fliq-product-grid--feed .fliq-card__body .fliq-card__price { color: #fff; }
+.fliq-product-grid--feed .fliq-card__body .fliq-card__price {
+    color: #fff;
+}
 
-/* 상세 화면으로 연결되는 경매 카드에만 링크 반응을 준다. */
+/* 상세 화면으로 연결되는 경매 카드에 링크 반응을 준다. */
 .fliq-product-list a.fliq-card:hover,
 .fliq-product-list a.fliq-card:focus-visible {
     border-color: var(--fliq-blue);
@@ -126,26 +130,113 @@
 }
 
 @media (max-width: 420px) {
-    .fliq-card__body { padding: 10px 12px 14px; }
-    .fliq-product-list .fliq-card__price { font-size: 18px; }
+    .fliq-card__body {
+        padding: 10px 12px 14px;
+    }
+
+    .fliq-product-list .fliq-card__price {
+        font-size: 18px;
+    }
+
     .fliq-product-list .fliq-product-grid:not(.fliq-product-grid--feed) {
         grid-template-columns: minmax(0, 1fr);
     }
 }
-/* 마우스를 올린 상품 카드만 살짝 확대 */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .fliq-product-grid--feed .fliq-card {
-        position: relative;
-        transition: transform 180ms ease, box-shadow 180ms ease;
+
+
+.fliq-product-list .fliq-section-title {
+    padding-left: 0;
+    border-left: 0;
+    margin-bottom: 16px;
+    font-size: clamp(22px, 3vw, 28px);
+}
+
+.fliq-product-list .fliq-card {
+    background: #fff;
+    border-color: #e1e6ef;
+    border-radius: 14px;
+}
+
+.fliq-product-grid--feed .fliq-card__body {
+    background: #fff;
+    color: var(--fliq-ink);
+}
+
+.fliq-product-grid--feed .fliq-card__body .fliq-card__price {
+    color: var(--fliq-ink);
+}
+
+/* 상품명을 두 줄까지 표시하고 가격이 나오는 위치를 맞춘다. */
+.fliq-product-grid--feed .fliq-card__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-height: 2.8em;
+}
+
+.fliq-filters a[aria-current="true"] {
+    border-color: var(--fliq-blue);
+    color: var(--fliq-blue);
+    background: var(--fliq-blue-light);
+}
+
+/* 키보드로 상품 링크나 관리 메뉴를 선택해도 카드가 강조된다. */
+.fliq-product-list .fliq-card:focus-within {
+    z-index: 3;
+    border-color: var(--fliq-blue);
+    box-shadow: 0 0 0 2px var(--fliq-blue);
+}
+
+@media (max-width: 760px) {
+    .fliq-product-list .fliq-product-grid--feed {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .fliq-product-grid--feed .fliq-card:hover {
-        z-index: 1;
-        transform: scale(1.04);
-        box-shadow: 0 8px 20px rgba(17, 22, 34, 0.18);
+    .fliq-product-grid--feed .fliq-card__title {
+        font-size: 15px;
     }
 }
 
+@media (max-width: 340px) {
+    .fliq-product-list .fliq-product-grid--feed {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fliq-product-list .fliq-card {
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    /* JS가 이 클래스를 붙이면 카드가 살짝 위로 올라오며 나타난다. */
+    .fliq-card--enter {
+        animation: fliq-card-enter 320ms ease-out;
+    }
+
+    .fliq-product-list .fliq-card:focus-within {
+        transform: translateY(-3px);
+    }
+
+    /* 등장에는 translate, 호버에는 transform을 써서 효과가 겹쳐도 동작한다. */
+    @keyframes fliq-card-enter {
+        from { opacity: 0.45; translate: 0 12px; }
+        to { opacity: 1; translate: 0 0; }
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .fliq-product-list .fliq-card:hover {
+        border-color: #b7c6e6;
+        box-shadow: 0 10px 24px rgba(17, 22, 34, 0.1);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .fliq-product-list .fliq-card:hover {
+        transform: translateY(-5px);
+    }
+}
 .fliq-card__detail-link {
     color: inherit;
 }
@@ -154,4 +245,70 @@
     content: "";
     position: absolute;
     inset: 0;
+}
+
+/* 케밥 버튼을 사진 오른쪽 위, 상세 링크의 클릭 영역 위에 배치한다. */
+.product-menu {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+}
+
+.product-menu summary {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border: 1px solid var(--fliq-line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--fliq-ink);
+    font-size: 24px;
+    line-height: 1;
+    list-style: none;
+    cursor: pointer;
+}
+
+/* 브라우저의 기본 펼침 화살표를 숨긴다. */
+.product-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.product-menu__items {
+    min-width: 110px;
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--fliq-line);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.product-menu__items form {
+    margin: 0;
+}
+
+.product-menu__items a,
+.product-menu__items button {
+    display: block;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: #fff;
+    color: var(--fliq-ink);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.product-menu__items a:hover,
+.product-menu__items button:hover {
+    background: var(--fliq-surface);
+}
+
+.product-menu__items button[value="delete"] {
+    color: #a52b2b;
 }
