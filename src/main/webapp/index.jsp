@@ -68,7 +68,7 @@
                 <jsp:include page="${content}"/>
             </c:when>
             <c:otherwise>
-                <jsp:include page="/WEB-INF/views/product-feed.jsp"/>
+                <jsp:include page="/views/product-feed.jsp"/>
             </c:otherwise>
         </c:choose>
     </main>
