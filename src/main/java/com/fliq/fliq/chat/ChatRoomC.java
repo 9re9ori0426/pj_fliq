@@ -1,6 +1,5 @@
 package com.fliq.fliq.chat;
 
-import com.fliq.fliq.signup.SignupDAO;
 import com.fliq.fliq.signup.SignupDTO;
 
 import javax.servlet.ServletException;
@@ -11,8 +10,8 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
-@WebServlet("/chat")
-public class ChatC extends HttpServlet {
+@WebServlet("/chatRoom")
+public class ChatRoomC extends HttpServlet {
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         // 세션 연결
@@ -27,7 +26,7 @@ public class ChatC extends HttpServlet {
         }
 
         // userId로 사용자가 갖고 있는 채팅방들 불러오기
-        ChatRoomDAO.chatRooms(request, user.getU_id());
+        ChatRoomDAO.findChatRooms(request, user.getU_id());
         // chatRooms.jsp에서 채팅방들 보여줌
         request.getRequestDispatcher("/chat/chatRooms.jsp").forward(request, response);
     }
