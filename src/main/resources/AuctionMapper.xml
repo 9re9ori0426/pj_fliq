@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="auctionSql">
+<!--  경매페이지 상품들 조회  -->
+    <select id="selectAuctionList"
+            resultType="com.fliq.fliq.auction.AuctionDTO">
+        <!--   상품의 시작가를 띄워주는 sql문    -->
+        SELECT p.p_id, p.p_title, a.a_start_price,i.pi_storage
+        FROM product p
+        <!-- 두 테이블을 조회 (경매테이블이 참조하는 상품번호연결) -->
+        JOIN auction a ON a.a_product_id = p.p_id
+        left JOIN product_image i on i.pi_product_id = p.p_id
+        <!--   일반판매상품인지 경매상품인지 확인하는것     -->
+        WHERE p.p_sale_type = 'AUCTION'
+        <!--   삭제처리된 상품은 조회되지않도록하기     -->
+        AND p.p_sale_status != 'DELETED'
+        <!--    p.p_id를 기준으로 내림차순(DESC)정렬    -->
+        ORDER BY p.p_id DESC
+    </select>
+
+<!--  상품클릭시 그 상품의 경매 상세페이지를 조회  -->
+    <select id="selectAuction"
+            parameterType="long"
+            resultType="com.fliq.fliq.auction.AuctionDTO">
+        SELECT p.p_id, p.p_title, p.p_description, a.a_start_price,
+        (SELECT COUNT(*) FROM bid b WHERE b.b_auction_id = a.a_id) AS a_bid_count,
+        <!--    NVL은 null대신 쓸값을 지정하기위해서 씀  -->
+        NVL(
+        <!--   최고입찰가가있으면 그 금액을, 입찰이없으면 시작가를 현재가로 표시해주는로직     -->
+        (SELECT MAX(b.b_amount)
+        FROM bid b
+        <!--   클릭한 상품조회     -->
+        WHERE b.b_auction_id = a.a_id),
+        a.a_start_price
+        ) AS a_current_price
+        FROM product p
+        <!-- 두 테이블을 조회 (경매테이블이 참조하는 상품번호연결) -->
+        JOIN auction a ON a.a_product_id = p.p_id
+        WHERE p.p_id = #{productId}
+        <!--   일반판매상품인지 경매상품인지 확인하는것     -->
+        AND p.p_sale_type = 'AUCTION'
+        <!--   삭제처리된 상품은 조회되지않도록하기     -->
+        AND p.p_sale_status != 'DELETED'
+    </select>
+
+</mapper>
