@@ -78,7 +78,6 @@ public class SignupDAO {
                 HttpSession hs = request.getSession();
                 request.changeSessionId();
                 hs.setAttribute("user", sessionUser);
-                // 원래는 5분으로 설정해야하지만 테스트를위해서 60분으로 세팅
                 hs.setMaxInactiveInterval(60 * 60);
 
                 request.setAttribute("msg", "로그인 성공");

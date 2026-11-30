@@ -6,7 +6,7 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>상품 상세 | FLIQ</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/src/main/webapp/css/home.css">
 </head>
 <body>
 <div class="fliq-page">
@@ -61,6 +61,11 @@
         <a class="fliq-button" href="${pageContext.request.contextPath}/sell#product-list">
             일반판매 목록
         </a>
+
+        // p_id를 가지고 채팅방 생성/이동
+        <form action="chatRoom" method="POST">
+            <button value="${product.p_id}" name="productId">채팅하기</button>
+        </form>
     </main>
 </div>
 </body>
