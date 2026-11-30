@@ -17,20 +17,28 @@
         <p>등록된 경매 상품이 없습니다.</p>
     </c:if>
 
-    <div class="fliq-product-grid">
+    <div class="fliq-product-grid fliq-product-grid--feed">
         <c:forEach var="item" items="${auctions}">
-
-            <%-- 상품번호 참조해서 url에 /auction-detail?productId=해당상품번호로 넘어가게해주는로직. --%>
             <c:url var="detailUrl" value="/auction-detail">
-                <c:param name="productId" value="${item.productId}"/>
+                <c:param name="productId" value="${item.p_id}"/>
             </c:url>
 
             <a class="fliq-card" href="${detailUrl}">
+                <div class="fliq-card__thumbnail">
+                    <c:choose>
+                        <c:when test="${not empty item.pi_storage}">
+                            <c:url var="photoUrl" value="/${item.pi_storage}"/>
+                            <img class="fliq-card__image" loading="lazy"
+                                 src="<c:out value='${photoUrl}'/>" alt="">
+                        </c:when>
+                        <c:otherwise><span>사진 없음</span></c:otherwise>
+                    </c:choose>
+                </div>
+
                 <div class="fliq-card__body">
-                    <h3 class="fliq-card__title"><c:out value="${item.title}"/></h3>
-                        <%-- 매퍼에서 startPrice로 조회한 경매시작가를 #,##0원으로 띄워주는로직 --%>
+                    <h3 class="fliq-card__title"><c:out value="${item.p_title}"/></h3>
                     <p class="fliq-card__price">
-                        시작가 <fmt:formatNumber value="${item.startPrice}" pattern="#,##0"/>원
+                        시작가 <fmt:formatNumber value="${item.a_start_price}" pattern="#,##0"/>원
                     </p>
                 </div>
             </a>
