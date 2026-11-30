@@ -64,5 +64,10 @@
         FROM users
         WHERE u_email = #{value, jdbcType=VARCHAR}
     </select>
-
+<!--  로그인시도한 유저받아서 로그인하는거  -->
+    <select id="selectLoginUser" parameterType="string" resultMap="signupUserMap">
+        SELECT u_id, u_nickname, u_password
+        FROM users
+        WHERE u_nickname = #{value, jdbcType=VARCHAR}
+    </select>
 </mapper>

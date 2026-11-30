@@ -3,32 +3,43 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="chatMapper">
-    <select id="findChatRooms" resultType="com.fliq.fliq.chat.ChatRoomDTO">
-<!-- 채팅방id, 상품id, 판매자id, 구매자id, 상품이름, 상품판매상태('SALE', 'AUCTION'), 상품이미지, 가격, 상품가격상태(판매상태에 따라 다르게 표시 -->
+    <select id="findChatRoom" parameterType="map" resultType="com.fliq.fliq.chat.ChatRoomDTO">
+        <!-- 채팅방id, 상품id, 판매자id, 구매자id, 상품이름, 상품판매상태('SALE', 'AUCTION'), 상품이미지, 가격, 상품가격상태(판매상태에 따라 다르게 표시 -->
         SELECT cr.cr_id, cr.cr_product_id, cr.cr_seller_id, cr.cr_buyer_id,
-                p.p_title, p.p_sale_status, pi.pi_storage,
-                CASE
-                    WHEN p.p_sale_type = 'SALE' THEN p.p_sale_price
-                    ELSE COALESCE(w.b_amount, highest.highest_bid, a.a_start_price)
-                END AS display_price,
-                CASE
-                    WHEN p.p_sale_type = 'SALE' THEN '판매가'
-                    WHEN w.b_amount IS NOT NULL THEN '낙찰가'
-                    WHEN highest.highest_bid IS NULL THEN '시작가'
-                    WHEN a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp THEN '현재 경매가'
-                    ELSE '마지막 입찰가'
-                END AS price_label
+        p.p_title, p.p_sale_status, pi.pi_storage,
+        CASE
+        WHEN p.p_sale_type = 'SALE' THEN p.p_sale_price
+        ELSE COALESCE(w.b_amount, highest.highest_bid, a.a_start_price)
+        END AS display_price,
+        CASE
+        WHEN p.p_sale_type = 'SALE' THEN '판매가'
+        WHEN w.b_amount IS NOT NULL THEN '낙찰가'
+        WHEN highest.highest_bid IS NULL THEN '시작가'
+        WHEN a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp THEN '현재 경매가'
+        ELSE '마지막 입찰가'
+        END AS price_label
         FROM chat_room cr
         JOIN product p ON p.p_id = cr.cr_product_id
         LEFT JOIN product_image pi ON pi.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
         LEFT JOIN bid w ON w.b_auction_id = a.a_id AND w.b_id = a.a_winning_bid_id
         LEFT JOIN (
-            SELECT b_auction_id, Max(b_amount) AS highest_bid
-            FROM bid
-            GROUP BY b_auction_id
+        SELECT b_auction_id, Max(b_amount) AS highest_bid
+        FROM bid
+        GROUP BY b_auction_id
         ) highest ON highest.b_auction_id = a.a_id
-        WHERE cr.cr_seller_id = #{userId} OR cr.cr_buyer_id = #{userId}
+        WHERE (cr.cr_seller_id = #{userId} OR cr.cr_buyer_id = #{userId})
+        <if test="roomId != null">
+            AND cr.cr_id = #{roomId}
+        </if>
         ORDER BY cr.cr_created_at DESC, cr.cr_id DESC
+    </select>
+    <!--    -->
+    <select id="findChatMessage" parameterType="long" resultType="com.fliq.fliq.chat.ChatMessageDTO">
+        SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
+                TO_CHAR(cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
+        FROM chat_message cm JOIN users u ON u.u_id = cm.cm_sender_id
+        WHERE cm.cm_chat_room_id = #{room_id}
+        ORDER BY cm.cm_created_at, cm.cm_id
     </select>
 </mapper>

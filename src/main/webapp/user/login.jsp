@@ -7,13 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>로그인 | FLIQ</title>
     <%-- 공통 스타일 다음에 로그인·회원가입 스타일을 불러온다. --%>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/auth.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/auth.css">
 </head>
 <body class="fliq-auth">
 <div class="fliq-auth__shell">
     <header class="fliq-auth__header">
-        <a class="fliq-logo" href="${pageContext.request.contextPath}/home" aria-label="FLIQ 홈">FLIQ</a>
+        <a class="fliq-logo" href="home" aria-label="FLIQ 홈">FLIQ</a>
     </header>
 
     <main class="fliq-auth__card">
@@ -25,10 +25,10 @@
             <p class="fliq-auth__message" role="alert"><c:out value="${msg}"/></p>
         </c:if>
 
-        <form class="fliq-auth__form" action="${pageContext.request.contextPath}/login" method="post">
+        <form class="fliq-auth__form" action="login" method="post">
             <label class="fliq-auth__field">
-                이메일
-                <input type="text" name="u_email" autocomplete="username">
+                닉네임
+                <input type="text" name="u_nickname" autocomplete="username">
             </label>
 
             <label class="fliq-auth__field">
@@ -41,7 +41,7 @@
 
         <p class="fliq-auth__footer">
             아직 계정이 없나요?
-            <a href="${pageContext.request.contextPath}/sign-up">회원가입</a>
+            <a href="sign-up">회원가입</a>
         </p>
     </main>
 </div>

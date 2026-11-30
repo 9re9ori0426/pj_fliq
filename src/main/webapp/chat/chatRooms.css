@@ -1,0 +1,153 @@
+:root {
+    --chat-blue: #285bbf;
+    --chat-ink: #182a41;
+    --chat-muted: #50647e;
+    --chat-line: #cedbeb;
+    --chat-bg: #f2f6fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 36px 24px;
+    background: var(--chat-bg);
+    color: var(--chat-ink);
+    font: 15px/1.6 "Malgun Gothic", system-ui, sans-serif;
+}
+
+body > h1 {
+    margin: 0 0 18px;
+    font-size: clamp(24px, 4vw, 34px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+body > hr {
+    margin: 0 0 20px;
+    border: 0;
+    border-top: 1px solid var(--chat-line);
+}
+
+body > p,
+body > ul > li {
+    border: 1px solid var(--chat-line);
+    border-radius: 12px;
+    background: #fff;
+}
+
+body > p {
+    padding: 20px;
+    color: var(--chat-muted);
+}
+
+body > ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body > ul > li {
+    position: relative;
+    display: flow-root;
+    min-height: 124px;
+    padding: 16px 150px 16px 18px;
+    color: var(--chat-muted);
+    overflow-wrap: anywhere;
+}
+
+body > ul > li > img {
+    float: left;
+    width: 94px;
+    height: 94px;
+    margin-right: 16px;
+    border-radius: 9px;
+    background: var(--chat-bg);
+    object-fit: cover;
+}
+
+body > ul > li > img + br {
+    display: none;
+}
+
+body > ul > li > strong {
+    color: var(--chat-ink);
+    font-size: 18px;
+}
+
+body > ul > li > span:first-of-type {
+    display: inline-block;
+    margin: 2px 0 4px;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: #edf2f7;
+    color: #425873;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+body > ul > li > span[data-status="AVAILABLE"] {
+    background: #e6f3ec;
+    color: #246146;
+}
+
+body > ul > li > span[data-status="RESERVED"] {
+    background: #fff1d5;
+    color: #75500c;
+}
+
+body > ul > li > button {
+    position: absolute;
+    top: 50%;
+    right: 18px;
+    transform: translateY(-50%);
+    padding: 10px 16px;
+    border: 1px solid var(--chat-line);
+    border-radius: 9px;
+    background: #fff;
+    color: #245078;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body > ul > li > button:hover {
+    border-color: var(--chat-blue);
+    background: #edf3ff;
+    color: var(--chat-blue);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--chat-blue);
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 24px 14px;
+    }
+
+    body > ul > li {
+        padding: 14px;
+    }
+
+    body > ul > li > img {
+        width: 72px;
+        height: 72px;
+        margin-right: 12px;
+    }
+
+    body > ul > li > button {
+        position: static;
+        display: block;
+        clear: both;
+        width: 100%;
+        margin-top: 10px;
+        transform: none;
+    }
+}
