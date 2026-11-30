@@ -4,6 +4,7 @@
 <html>
 <head>
     <title> - Chat Rooms - </title>
+    <link rel="stylesheet" href="chat/chatRooms.css">
 </head>
 <body>
 <h1>${user.u_nickname}'s Chat Rooms</h1>
@@ -18,8 +19,7 @@
         <li>
             <c:choose>
                 <c:when test="${not empty room.pi_storage}">
-                    <c:url var="imageUrl" value="${room.pi_storage}"/>
-                    <img src="<c:out value='${imageUrl}'/>" alt="상품 대표 이미지">
+                    <img src="<c:out value='${room.pi_storage}'/>" alt="상품 대표 이미지">
                 </c:when>
                 <c:otherwise>사진 없음</c:otherwise>
             </c:choose>
@@ -36,8 +36,9 @@
                 <c:otherwise>가격 정보 없음</c:otherwise>
             </c:choose>
 
-            <span>판매 상태 : <c:out value="${room.p_sale_status}"/></span><br>
-            <span>채팅방 <c:out value="${room.cr_id}"/>번</span>
+            <span>판매 상태 : ${room.p_sale_status}</span><br>
+            <span>채팅방 ${room.cr_id}번</span><br>
+            <button onclick="location.href='chatMessage?roomId=${room.cr_id}'">대화 열기</button>
         </li>
     </c:forEach>
 </ul>
