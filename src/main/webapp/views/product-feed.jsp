@@ -44,6 +44,12 @@
                 </c:if>
 
                 <div class="fliq-card__thumbnail">
+                    <%-- 경매태그일경우에만 hover시 화면 어두워지게끔 if문으로 분기를 나눔 --%>
+                    <c:if test="${product.p_sale_type eq 'AUCTION' and not empty product.a_end_at_text}">
+                        <span class="auction-hover">
+                            종료까지 <b class="auction-time" data-end-at="${product.a_end_at_text}"></b>
+                        </span>
+                    </c:if>
                     <c:choose>
                         <c:when test="${not empty product.pi_storage}">
                             <%-- 이전 사진 경로에는 웹앱 경로를 붙인다. --%>
@@ -75,9 +81,16 @@
                                 <c:out value="${product.p_title}"/>
                             </a>
                         </c:if>
+                        <%-- 경매상품 클릭하면 경매로 넘어가지게 if문으로 분기처리 --%>
+                        <c:if test="${product.p_sale_type eq 'AUCTION'}">
+                            <%-- 해당상품의 id를 넘겨서 클릭시 그 해당상품의 detail페이지로 이동 --%>
+                            <c:url var="auctionDetailUrl" value="/auction-detail">
+                                <c:param name="productId" value="${product.p_id}"/>
+                            </c:url>
 
-                        <c:if test="${product.p_sale_type ne 'SALE'}">
-                            <c:out value="${product.p_title}"/>
+                            <a class="fliq-card__detail-link" href="${auctionDetailUrl}">
+                                <c:out value="${product.p_title}"/>
+                            </a>
                         </c:if>
                     </h3>
 

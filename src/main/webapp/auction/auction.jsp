@@ -25,6 +25,9 @@
 
             <a class="fliq-card" href="${detailUrl}">
                 <div class="fliq-card__thumbnail">
+                    <span class="auction-hover">
+                        종료까지 <b class="auction-time" data-end-at="${item.a_end_at_text}"></b>
+                    </span>
                     <c:choose>
                         <c:when test="${not empty item.pi_storage}">
                             <c:url var="photoUrl" value="/${item.pi_storage}"/>

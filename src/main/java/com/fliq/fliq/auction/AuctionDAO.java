@@ -1,6 +1,7 @@
 package com.fliq.fliq.auction;
 
 import com.fliq.fliq.MyBatisDB;
+import com.fliq.fliq.bid.BidDTO;
 import org.apache.ibatis.session.SqlSession;
 
 import javax.servlet.http.HttpServletRequest;
@@ -52,6 +53,8 @@ public class AuctionDAO {
             }
 
             request.setAttribute("auction", auction);
+            List<BidDTO> bids = sqlS.selectList("auctionSql.selectBidHistory", auction.getA_id());
+            request.setAttribute("bids", bids);
             // 오류가 생겼을경우
         } catch (Exception e) {
             e.printStackTrace();
