@@ -7,8 +7,8 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${product.p_title}"/> | FLIQ</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=2">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-detail.css?ui=2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-detail.css?ui=3">
 </head>
 <body>
 <div class="fliq-page">

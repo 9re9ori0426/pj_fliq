@@ -5,8 +5,8 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FLIQ</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=2">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=3">
 </head>
 <body>
 <div class="fliq-page">
@@ -90,6 +90,35 @@
                 </c:otherwise>
             </c:choose>
     </main>
+    <footer class="fliq-footer">
+        <div class="fliq-footer__inner">
+            <section class="fliq-footer__brand" aria-label="FLIQ 소개">
+                <a class="fliq-footer__logo" href="<c:url value='/home'/>">FLIQ</a>
+                <p>중고 상품을 사고, 팔고, 교환하는 곳</p>
+            </section>
+
+            <nav class="fliq-footer__group" aria-labelledby="footer-market-title">
+                <h2 id="footer-market-title">상품 둘러보기</h2>
+                <ul>
+                    <li><a href="<c:url value='/home'/>#product-list">전체 상품</a></li>
+                    <li><a href="<c:url value='/sell'/>#product-list">일반판매</a></li>
+                    <li><a href="<c:url value='/auction'/>">경매</a></li>
+                </ul>
+            </nav>
+
+            <nav class="fliq-footer__group" aria-labelledby="footer-account-title">
+                <h2 id="footer-account-title">내 거래</h2>
+                <ul>
+                    <li><a href="<c:url value='/my-products'/>">등록 상품 관리</a></li>
+                    <li><a href="<c:url value='/my-products?tab=purchases'/>">구매 목록</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="fliq-footer__bottom">
+            <small>© FLIQ</small>
+        </div>
+    </footer>
 </div>
 
 <%-- 상품 카드가 만들어진 뒤 등장 효과를 연결한다. --%>
