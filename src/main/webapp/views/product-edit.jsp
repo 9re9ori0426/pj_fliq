@@ -5,8 +5,8 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>상품 수정 | FLIQ</title>
-    <link rel="stylesheet" href="<c:url value='/src/main/webapp/css/home.css?ui=2'/>">
-    <link rel="stylesheet" href="<c:url value='/src/main/webapp/css/product-register-form.css?ui=2'/>">
+    <link rel="stylesheet" href="<c:url value='/src/main/webapp/css/home.css?ui=3'/>">
+    <link rel="stylesheet" href="<c:url value='/src/main/webapp/css/product-register-form.css?ui=3'/>">
 </head>
 <body>
 <main class="register-content product-edit">

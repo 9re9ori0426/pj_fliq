@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="orderMapper">
+    <!-- 다른 회원의 판매 중 상품을 확인 화면의 가격으로 구매한다. -->
+    <update id="markProductSold">
+        UPDATE product SET p_sale_status = 'SOLD',
+        p_updated_at = SYSTIMESTAMP
+        WHERE p_id = #{o_product_id} AND p_users_id != #{o_buyer_id}
+        AND p_sale_type = 'SALE'
+        AND p_sale_status = 'AVAILABLE'
+        AND p_sale_price = #{o_total_amount}
+    </update>
+    <!--  INSERT ... SELECT로 상품 가격을 읽어 주문 금액에 저장한다.  -->
+    <insert id="insertPurchaseOrder">
+        INSERT INTO orders (o_id,o_product_id,o_buyer_id,o_total_amount)
+        SELECT orders_seq.NEXTVAL, p_id,#{o_buyer_id},p_sale_price
+        FROM product
+        WHERE p_id = #{o_product_id}
+    </insert>
+
+    <select id="findMyPurchases" resultType="com.fliq.fliq.product.OrderDTO">
+        SELECT o.o_id,
+        o.o_product_id,
+        p.p_title,
+        o.o_total_amount,
+        i.pi_storage,
+        TO_CHAR(o.o_completed_at AT TIME ZONE 'Asia/Seoul', 'YYYY.MM.DD')
+        AS purchase_date
+        FROM orders o
+        JOIN product p ON p.p_id = o.o_product_id
+        <!-- 사진이 없는 상품의 주문도 목록에 표시한다. -->
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        WHERE o.o_buyer_id = #{buyerId}
+        ORDER BY o.o_completed_at DESC, o.o_id DESC
+    </select>
+    <select id="findMyPurchaseDetail" resultType="com.fliq.fliq.product.OrderDTO">
+        SELECT o.o_id, o.o_product_id, o.o_total_amount,
+        p.p_title, p.p_description, i.pi_storage
+        FROM orders o
+        JOIN product p ON p.p_id = o.o_product_id
+        <!-- 사진이 없는 상품도 주문 상세를 조회할 수 있게 한다. -->
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        WHERE o.o_id = #{o_id}
+        AND o.o_buyer_id = #{o_buyer_id}
+    </select>
+
+
+</mapper>
+
+
