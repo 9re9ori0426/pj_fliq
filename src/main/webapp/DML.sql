@@ -3,6 +3,7 @@
 -- USERS 테이블 Sample Data
 select * from users;
 insert into USERS values (USERS_SEQ.nextval, 'user1@fliq.com', 'user1password', 'user1');
+update users set U_PASSWORD = 'user1pw' where U_NICKNAME = 'user1';
 insert into USERS values (USERS_SEQ.nextval, 'user2@fliq.com', 'user2password', 'user2');
 insert into USERS values (USERS_SEQ.nextval, 'user3@fliq.com', 'user3password', 'user3');
 
