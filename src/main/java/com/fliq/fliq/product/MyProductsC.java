@@ -24,6 +24,30 @@ public class MyProductsC extends HttpServlet {
             return;
         }
         SignupDTO user = (SignupDTO) session.getAttribute("user");
+        String orderIdText = request.getParameter("orderId");
+        if (orderIdText != null) {
+            long orderId;
+            try {
+                orderId = Long.parseLong(orderIdText);
+            }catch(NumberFormatException e){
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+            if (orderId <= 0) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            }
+            // 구매자 번호는 로그인 세션에서 가져온다
+            OrderDTO order = OrderDAO.findMYPurchaseDetail(orderId, user.getU_id());
+            if (order == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            request.setAttribute("order", order);
+            request.getRequestDispatcher("/views/my-purchase-detail.jsp").forward(request, response);
+            return;
+
+
+        }
 
         // 수정·삭제 폼에서 보낼 무작위 확인값을 세션에 저장한다.
         if (session.getAttribute("productManageToken") == null) {

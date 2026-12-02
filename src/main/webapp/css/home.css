@@ -1,16 +1,20 @@
 :root {
-    --fliq-blue: #2352d9;
-    --fliq-ink: #111622;
-    --fliq-muted: #505c70;
-    --fliq-line: #cdd3df;
-    --fliq-surface: #f2f4f8;
+    --fliq-blue: #2148bd;
+    --fliq-ink: #17243a;
+    --fliq-muted: #526078;
+    --fliq-line: #dce3ee;
+    --fliq-surface: #f3f6fb;
     --fliq-blue-light: #edf2ff;
+    --fliq-shadow: 0 10px 28px rgba(28, 46, 83, 0.06);
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
+    background: #f6f8fc;
     color: var(--fliq-ink);
     font: 16px/1.5 "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
 }
@@ -18,32 +22,27 @@ body {
 .fliq-page {
     width: 100%;
     max-width: 1320px;
+    min-height: 100vh;
     margin: 0 auto;
-    background: #fff;
 }
 
 /* 로고, 검색창, 회원 메뉴 */
 .fliq-header {
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: clamp(12px, 2.2vw, 28px);
     min-height: 76px;
     padding: 16px 32px;
-    border-bottom: 3px solid var(--fliq-blue);
-    background: var(--fliq-ink);
-    color: #fff;
+    border-bottom: 1px solid var(--fliq-line);
+    border-radius: 0 0 16px 16px;
+    background: #fff;
 }
 
-.fliq-header .fliq-logo { color: #fff; }
-.fliq-header .fliq-account .fliq-button { background: #20293b; color: #fff; border-color: #566179; }
-.fliq-header .fliq-account .fliq-button:hover { background: var(--fliq-blue); }
-
 .fliq-logo {
-    color: var(--fliq-ink);
+    color: var(--fliq-blue);
     font-size: 34px;
     font-weight: 900;
-    font-style: italic;
-    letter-spacing: -0.07em;
+    letter-spacing: -0.055em;
     text-decoration: none;
 }
 
@@ -51,12 +50,17 @@ body {
     display: flex;
     flex: 1 1 524px;
     gap: 4px;
-    padding: 3px;
-    border: 1px solid var(--fliq-line);
-    border-radius: 8px;
-    background: var(--fliq-surface);
     min-width: 0;
     max-width: 524px;
+    padding: 3px;
+    border: 1px solid var(--fliq-line);
+    border-radius: 10px;
+    background: var(--fliq-surface);
+}
+
+/* 검색창 안의 입력창에 포커스가 들어오면 바깥 테두리를 강조한다. */
+.fliq-search:focus-within {
+    border-color: var(--fliq-blue);
 }
 
 .fliq-search input {
@@ -68,22 +72,32 @@ body {
     background: transparent;
     color: var(--fliq-ink);
     font: inherit;
-    font-size: 16px;
 }
 
-.fliq-search input::placeholder { color: var(--fliq-muted); }
-.fliq-search button { min-height: 38px; border-radius: 5px; }
+.fliq-search input::placeholder {
+    color: var(--fliq-muted);
+}
+
+.fliq-search button {
+    min-height: 38px;
+    border-radius: 5px;
+}
 
 .fliq-account {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     margin-left: auto;
 }
 
-.fliq-account > span { overflow-wrap: anywhere; }
-.fliq-account .fliq-button { padding: 0 14px; }
+.fliq-account > span {
+    overflow-wrap: anywhere;
+}
+
+.fliq-account .fliq-button {
+    padding: 0 14px;
+}
 
 .fliq-button {
     display: inline-flex;
@@ -92,9 +106,9 @@ body {
     min-height: 44px;
     padding: 0 18px;
     border: 1px solid var(--fliq-line);
-    border-radius: 6px;
-    color: var(--fliq-ink);
+    border-radius: 9px;
     background: #fff;
+    color: var(--fliq-ink);
     font: inherit;
     font-size: 15px;
     font-weight: 700;
@@ -103,58 +117,103 @@ body {
     cursor: pointer;
 }
 
-.fliq-button--primary {
+.fliq-button:hover {
     border-color: var(--fliq-blue);
-    color: #fff;
-    background: var(--fliq-blue);
+    color: var(--fliq-blue);
 }
 
-.fliq-button:hover { border-color: var(--fliq-blue); color: var(--fliq-blue); }
-.fliq-button--primary:hover { background: #193eac; color: #fff; }
-.fliq-page :focus-visible { outline: 2px solid var(--fliq-blue); outline-offset: 3px; }
+.fliq-header .fliq-account .fliq-button:hover {
+    background: var(--fliq-surface);
+}
 
-/* 소개 배너와 판매 방식 버튼 */
-.fliq-main { padding: 24px 32px 64px; }
+.fliq-button--primary,
+.fliq-header .fliq-account .fliq-button--primary {
+    border-color: var(--fliq-blue);
+    background: var(--fliq-blue);
+    color: #fff;
+}
+
+.fliq-button--primary:hover,
+.fliq-header .fliq-account .fliq-button--primary:hover {
+    background: #193eac;
+    color: #fff;
+}
+
+/* 키보드로 이동할 때 현재 선택된 입력창과 버튼을 표시한다. */
+.fliq-page :focus-visible {
+    outline: 2px solid var(--fliq-blue);
+    outline-offset: 3px;
+}
+
+/* 소개 배너와 판매 방식 탭 */
+.fliq-main {
+    padding: clamp(22px, 3.5vw, 42px) 32px 64px;
+}
 
 .fliq-hero {
     display: grid;
     justify-items: start;
     align-content: center;
     gap: 10px;
-    padding: clamp(30px, 5vw, 68px) clamp(24px, 5vw, 68px);
-    border-radius: 12px;
-    color: #fff;
-    /* 오른쪽 가장자리에 동심원을 배치해 제목과 그림이 겹치지 않게 한다. */
-    background-color: #153da9;
-    background-image: linear-gradient(90deg, #153da9 20%, transparent 78%),
-        repeating-radial-gradient(circle at 98% 115%, #163797 0 36px, #315de0 37px 69px, #6b91ff 70px 74px);
+    padding: clamp(26px, 5vw, 64px);
+    border: 1px solid #dce6ff;
+    border-radius: 20px;
+    background: linear-gradient(115deg, #e7eeff 0%, #f1f5ff 64%, #fff 100%);
 }
 
 .fliq-hero h1 {
     margin: 0;
-    font-size: clamp(32px, 5vw, 68px);
+    font-size: clamp(27px, 4.5vw, 46px);
     line-height: 1.2;
     letter-spacing: -0.045em;
     word-break: keep-all;
 }
 
-.fliq-hero p { margin: 0; color: #e3eaff; font-size: 16px; word-break: keep-all; }
-.fliq-hero .fliq-button { margin-top: 10px; border-color: #fff; background: #fff; color: #153da9; }
-.fliq-hero .fliq-button:hover { background: var(--fliq-blue-light); }
+.fliq-hero p {
+    margin: 0;
+    color: var(--fliq-muted);
+    font-size: 15px;
+    word-break: keep-all;
+}
+
+.fliq-hero .fliq-button {
+    margin-top: 10px;
+    border-color: #fff;
+    background: #fff;
+    color: #153da9;
+}
+
+.fliq-hero .fliq-button:hover {
+    background: var(--fliq-blue-light);
+}
 
 .fliq-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     margin: 22px 0 24px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--fliq-line);
 }
 
-.fliq-filters .fliq-button { min-width: 76px; border-radius: 24px; }
-.fliq-section-title { margin: 0 0 7px; font-size: 24px; line-height: 34px; }
+.fliq-filters .fliq-button {
+    border-radius: 10px;
+}
 
-/* 최근 등록 상품 카드 */
+.fliq-filters--account {
+    padding: 6px;
+    border: 1px solid var(--fliq-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.fliq-section-title {
+    margin: 0 0 7px;
+    font-size: 24px;
+    line-height: 34px;
+}
+
+/* 상품 카드의 기본 스타일 */
 .fliq-product-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -170,8 +229,8 @@ body {
     padding: 11px 13px 14px;
     border: 1px solid var(--fliq-line);
     border-radius: 13px;
-    color: inherit;
     background: #fff;
+    color: inherit;
     text-decoration: none;
 }
 
@@ -183,7 +242,12 @@ body {
     background: #e4edf7;
 }
 
-.fliq-card__badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.fliq-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+}
 
 .fliq-badge {
     display: inline-flex;
@@ -192,19 +256,46 @@ body {
     min-height: 36px;
     padding: 0 12px;
     border-radius: 8px;
-    color: var(--fliq-muted);
     background: #eff4f7;
+    color: var(--fliq-muted);
     font-weight: 700;
 }
 
-.fliq-badge--auction { color: var(--fliq-blue); background: #ebf2ff; }
-.fliq-badge--trade { min-width: 92px; color: #266348; background: #e8f4ed; }
-.fliq-card__title { margin: 0 0 2px; font-size: 20px; line-height: 28px; }
-.fliq-card__meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
-.fliq-card__price { color: var(--fliq-blue); font-size: 18px; }
-.fliq-card__status { color: var(--fliq-muted); }
+.fliq-badge--auction {
+    background: #ebf2ff;
+    color: var(--fliq-blue);
+}
 
-/* 사진 속 썸네일 기호 */
+.fliq-badge--trade {
+    min-width: 92px;
+    background: #e8f4ed;
+    color: #266348;
+}
+
+.fliq-card__title {
+    margin: 0 0 2px;
+    font-size: 20px;
+    line-height: 28px;
+}
+
+.fliq-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+}
+
+.fliq-card__price {
+    color: var(--fliq-blue);
+    font-size: 18px;
+}
+
+.fliq-card__status {
+    color: var(--fliq-muted);
+}
+
+/* 기본 썸네일 기호 */
 .fliq-thumbnail-icon {
     position: relative;
     width: 56px;
@@ -215,7 +306,8 @@ body {
     background: #fff;
 }
 
-.fliq-thumbnail-icon::before, .fliq-thumbnail-icon--console::after {
+.fliq-thumbnail-icon::before,
+.fliq-thumbnail-icon--console::after {
     position: absolute;
     content: "";
 }
@@ -225,11 +317,23 @@ body {
     left: 4px;
     width: 45px;
     height: 21px;
-    background: radial-gradient(ellipse 3px 2.5px at 4px 4px, #a8bedc 96%, transparent) 0 0 / 9px 7px;
+    background: radial-gradient(ellipse 3px 2.5px at 4px 4px, #a8bedc 96%, transparent)
+    0 0 / 9px 7px;
 }
 
-.fliq-thumbnail-icon--console { width: 41px; height: 54px; margin-top: 10px; border-radius: 9px; }
-.fliq-thumbnail-icon--console::before { inset: 7px 7px auto; height: 19px; border-radius: 4px; background: #a9bdd8; }
+.fliq-thumbnail-icon--console {
+    width: 41px;
+    height: 54px;
+    margin-top: 10px;
+    border-radius: 9px;
+}
+
+.fliq-thumbnail-icon--console::before {
+    inset: 7px 7px auto;
+    height: 19px;
+    border-radius: 4px;
+    background: #a9bdd8;
+}
 
 .fliq-thumbnail-icon--console::after {
     bottom: 5px;
@@ -250,6 +354,7 @@ body {
     transform: translate(-50%, -50%) rotate(45deg);
 }
 
+/* 화면에서는 숨기고 스크린 리더에서 읽을 수 있게 한다. */
 .fliq-visually-hidden {
     position: absolute;
     width: 1px;
@@ -259,83 +364,143 @@ body {
     white-space: nowrap;
 }
 
-@media (max-width: 1000px) {
-    .fliq-header { gap: 20px; }
-    .fliq-account .fliq-button { min-width: 0; }
-}
-
 @media (max-width: 760px) {
-    .fliq-header { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
-    .fliq-account { max-width: 100%; gap: 6px; }
-    .fliq-search { order: 1; flex-basis: 100%; max-width: none; }
-    .fliq-button { min-height: 44px; padding: 0 14px; font-size: 16px; }
-    .fliq-main { padding: 16px; }
-    .fliq-hero { padding: 24px 20px; background-size: 150% 100%; }
-    .fliq-hero .fliq-button { justify-self: start; min-width: 0; }
-    .fliq-filters .fliq-button { min-width: 0; }
-    .fliq-product-grid { gap: 14px; }
+    .fliq-header {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 0;
+    }
+
+    .fliq-header .fliq-account {
+        order: 2;
+        justify-content: flex-start;
+        gap: 6px;
+        max-width: 100%;
+        margin-left: 0;
+    }
+
+    .fliq-search {
+        order: 1;
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .fliq-button {
+        padding: 0 14px;
+        font-size: 16px;
+    }
+
+    .fliq-main {
+        padding-inline: 16px;
+        padding-bottom: 32px;
+    }
+
+    .fliq-hero {
+        border-radius: 15px;
+    }
+
+    .fliq-product-grid {
+        gap: 14px;
+    }
 }
 
 @media (max-width: 480px) {
-    .fliq-account .fliq-button { padding: 0 10px; font-size: 14px; }
-    .fliq-product-grid { gap: 8px; }
+    .fliq-account .fliq-button {
+        padding: 0 10px;
+        font-size: 14px;
+    }
+
+    .fliq-product-grid {
+        gap: 8px;
+    }
 }
-/* 검색창과 주요 버튼이 눈에 들어오도록 헤더를 밝게 정리한다. */
-.fliq-header {
-    background: #fff;
-    color: var(--fliq-ink);
-    border-bottom: 1px solid var(--fliq-line);
+/* 상품 목록이 짧을 때 남는 공간을 푸터 위에 둔다. */
+.fliq-page--with-footer {
+    display: flex;
+    flex-direction: column;
 }
 
-.fliq-header .fliq-logo {
-    color: var(--fliq-blue);
+.fliq-footer {
+    margin-top: auto;
+    background: #17243a;
+    color: #dbe3f1;
 }
 
-.fliq-header .fliq-account .fliq-button {
-    background: #fff;
-    color: var(--fliq-ink);
-    border-color: var(--fliq-line);
+.fliq-footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    padding: 44px 32px 36px;
 }
 
-.fliq-header .fliq-account .fliq-button:hover {
-    background: var(--fliq-surface);
-    color: var(--fliq-blue);
+.fliq-footer a {
+    color: inherit;
+    text-decoration: none;
 }
 
-.fliq-header .fliq-account .fliq-button--primary {
-    background: var(--fliq-blue);
+.fliq-footer a:hover {
     color: #fff;
-    border-color: var(--fliq-blue);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
-.fliq-header .fliq-account .fliq-button--primary:hover {
-    background: #193eac;
+.fliq-footer a:focus-visible {
+    outline: 2px solid #b5c8ff;
+    outline-offset: 4px;
+}
+
+.fliq-footer .fliq-footer__logo {
     color: #fff;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.045em;
 }
 
-.fliq-search:focus-within {
-    border-color: var(--fliq-blue);
+.fliq-footer__brand p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    word-break: keep-all;
 }
 
-.fliq-hero {
-    padding: clamp(20px, 3vw, 36px);
-    border: 1px solid #dfe8ff;
-    background: linear-gradient(112deg, #eff4ff, #f8faff);
-    color: var(--fliq-ink);
-}
-
-.fliq-hero h1 {
-    font-size: clamp(24px, 3.2vw, 38px);
-}
-
-.fliq-hero p {
-    color: var(--fliq-muted);
+.fliq-footer__group h2 {
+    margin: 0 0 10px;
+    color: #fff;
     font-size: 15px;
 }
 
-@media (max-width: 760px) {
-    .fliq-header .fliq-account {
-        order: 2;
-        margin-left: 0;
+.fliq-footer__group ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fliq-footer__group a {
+    font-size: 14px;
+}
+
+.fliq-footer__bottom {
+    padding: 14px 32px;
+    border-top: 1px solid #35435c;
+    background: #131e31;
+    color: #b8c5d9;
+}
+
+/* 모바일에서는 소개를 첫 줄에 두고, 두 메뉴를 그 아래에 배치한다. */
+@media (max-width: 600px) {
+    .fliq-footer__inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 16px;
+        padding: 30px 16px 24px;
+    }
+
+    .fliq-footer__brand {
+        grid-column: 1 / -1;
+    }
+
+    .fliq-footer__bottom {
+        padding-inline: 16px;
     }
 }

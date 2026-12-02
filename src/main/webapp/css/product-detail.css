@@ -18,12 +18,21 @@
     text-decoration: underline;
 }
 
-/* 사진에 조금 더 넓은 공간을 주고 두 영역을 위쪽에 맞춘다. */
+/* 넓은 화면에서는 사진 영역에 조금 더 넓은 공간을 배정한다. */
 .sale-detail__layout {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     align-items: start;
-    gap: clamp(24px, 5vw, 64px);
+    gap: clamp(20px, 4vw, 48px);
+}
+
+.sale-detail__photo,
+.sale-detail__summary,
+.sale-detail__description {
+    border: 1px solid var(--fliq-line);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--fliq-shadow);
 }
 
 .sale-detail__photo {
@@ -32,9 +41,6 @@
     place-items: center;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    border: 1px solid var(--fliq-line);
-    border-radius: 16px;
-    background: var(--fliq-surface);
     color: var(--fliq-muted);
     font-size: 14px;
 }
@@ -44,13 +50,17 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    /* 세로 사진도 잘리지 않고 전체가 보이게 한다. */
+    /* 원본 비율을 유지해서 세로 사진도 전체가 보이게 한다. */
     object-fit: contain;
+}
+
+.sale-detail__summary,
+.sale-detail__description {
+    padding: clamp(18px, 3vw, 28px);
 }
 
 .sale-detail__summary {
     min-width: 0;
-    padding-top: 10px;
 }
 
 .sale-detail__labels {
@@ -61,6 +71,7 @@
 }
 
 .sale-detail__status {
+    display: inline-block;
     padding: 4px 10px;
     border-radius: 6px;
     background: var(--fliq-surface);
@@ -76,6 +87,7 @@
 
 .sale-detail__summary h1 {
     margin: 0;
+    color: var(--fliq-ink);
     font-size: clamp(26px, 4vw, 38px);
     line-height: 1.25;
     letter-spacing: -0.04em;
@@ -84,7 +96,7 @@
 
 .sale-detail__price {
     margin: 12px 0 24px;
-    color: var(--fliq-blue);
+    color: var(--fliq-ink);
     font-size: clamp(32px, 5vw, 48px);
     font-weight: 800;
     line-height: 1.2;
@@ -114,6 +126,7 @@
 .sale-detail__meta dd {
     margin: 0;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .sale-detail__description-link {
@@ -123,8 +136,7 @@
 
 .sale-detail__description {
     margin-top: 36px;
-    padding: 24px 0 0;
-    border-top: 1px solid var(--fliq-line);
+    line-height: 1.75;
     scroll-margin-top: 20px;
 }
 
@@ -137,12 +149,53 @@
     margin: 0;
     color: var(--fliq-muted);
     line-height: 1.8;
-    /* 판매자가 입력한 설명의 줄바꿈을 살린다. */
+    /* 판매자가 입력한 설명의 줄바꿈을 화면에 표시한다. */
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-/* 좁은 화면에서는 사진과 상품 정보를 위아래로 배치한다. */
+/* 구매 확인 화면은 모바일 좌우 여백을 확보하고 넓은 화면에서도 폭을 제한한다. */
+.purchase-confirmation {
+    width: min(calc(100% - 32px), 560px);
+    margin: clamp(28px, 7vw, 72px) auto;
+}
+
+.purchase-confirmation__panel {
+    padding: clamp(20px, 5vw, 36px);
+    border: 1px solid var(--fliq-line);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--fliq-shadow);
+}
+
+.purchase-confirmation h1 {
+    margin: 0 0 16px;
+    font-size: clamp(26px, 5vw, 34px);
+    letter-spacing: -0.04em;
+}
+
+.purchase-confirmation h2 {
+    margin: 0;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.purchase-confirmation__method {
+    margin: 0 0 18px;
+    color: var(--fliq-muted);
+}
+
+.purchase-confirmation form .fliq-button {
+    width: 100%;
+    min-height: 48px;
+}
+
+.purchase-confirmation :focus-visible,
+.sale-detail :focus-visible {
+    outline: 2px solid var(--fliq-blue);
+    outline-offset: 3px;
+}
+
 @media (max-width: 760px) {
     .sale-detail {
         padding: 20px 16px 48px;
@@ -153,22 +206,7 @@
         gap: 20px;
     }
 
-    .sale-detail__summary {
-        padding-top: 0;
-    }
-
     .sale-detail__description {
         margin-top: 28px;
     }
-}
-.sale-detail__summary,
-.sale-detail__description {
-    padding: clamp(18px, 3vw, 28px);
-    border: 1px solid #e1e6ef;
-    border-radius: 16px;
-    background: #fff;
-}
-
-.sale-detail__layout {
-    gap: clamp(20px, 4vw, 48px);
 }
