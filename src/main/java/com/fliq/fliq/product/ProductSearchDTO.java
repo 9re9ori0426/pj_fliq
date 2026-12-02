@@ -14,4 +14,5 @@ public class ProductSearchDTO {
     private long p_sale_price;
     private String p_sale_status; // 내 상품에서 관리 메뉴를 표시할지 확인한다.
     private String pi_storage;
+    private String a_end_at_text; // 화면호버시 경매 끝나는시간 표시를 위해 가져옴
 }

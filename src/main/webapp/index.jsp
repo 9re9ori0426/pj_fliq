@@ -94,5 +94,7 @@
 
 <%-- 상품 카드가 만들어진 뒤 등장 효과를 연결한다. --%>
 <script defer src="${pageContext.request.contextPath}/js/product-card-motion.js?ui=2"></script>
+<%-- 경매 카운트다운 유저에게 보여주는 로직 --%>
+<script defer src="${pageContext.request.contextPath}/js/auction-countdown.js"></script>
 </body>
 </html>
