@@ -71,13 +71,27 @@
                 </p>
 
                 <dl class="sale-detail__meta">
-                    <dt>거래 방식</dt><dd>일반판매</dd>
-                    <dt>상품 번호</dt><dd><c:out value="${product.p_id}"/></dd>
+                    <dt>거래 방식</dt>
+                    <dd>일반판매</dd>
+                    <dt>상품 번호</dt>
+                    <dd><c:out value="${product.p_id}"/></dd>
                 </dl>
 
                 <a class="fliq-button sale-detail__description-link"
                    href="#product-description">상품 설명 보기 ↓</a>
-                <button>구매하기</button>
+                <%--   다른 회원의 판매 중 삼품을 볼때 구매 링크를 표시             --%>
+                <c:if test="${not empty sessionScope.user and sessionScope.user.u_id ne product.p_users_id
+                and product.p_sale_status eq 'AVAILABLE'}">
+                    <c:url var="purchaseUrl" value="/product-purchase">
+                        <c:param name="productId" value="${product.p_id}"/>
+                    </c:url>
+
+                    <a class="fliq-button fliq-button--primary sale-detail__buy"
+                    href="${purchaseUrl}">구매하기</a>
+
+
+
+                </c:if>
                 <button>채팅하기</button>
                 <button>교환 제안</button>
             </section>

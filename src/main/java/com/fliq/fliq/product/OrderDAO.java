@@ -1,0 +1,33 @@
+package com.fliq.fliq.product;
+
+import com.fliq.fliq.MyBatisDB;
+import org.apache.ibatis.session.SqlSession;
+
+import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.util.List;
+
+public class OrderDAO {
+    public static boolean purchase(OrderDTO order) throws IOException {
+        // 상품 변경과 주문 저장에 같은 DB세션을 사용
+        try (SqlSession ss = MyBatisDB.connect()) {
+            if (ss.update("productMapper.markProductSold", order) != 1) {
+                return false;
+            }
+            if (ss.insert("productMapper.insertPurchaseOrder",order) != 1) {
+                ss.rollback();
+                return false;
+            }
+                // 두작업이 모두 성공 했을떄 저장이 확정
+                ss.commit();
+            return true;
+        }
+    }
+
+    public static List<OrderDTO> findMyPurchase(long buyerId) throws IOException {
+        // 조회가 끝나거나 예외가 나면 세션을 닫는다.
+        try (SqlSession ss = MyBatisDB.connect()) {
+            return ss.selectList("productMapper.findMyPurchases", buyerId);
+        }
+    }
+}
