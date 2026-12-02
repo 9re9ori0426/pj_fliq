@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="bidSql">
+    <insert id="insertBid">
+        INSERT INTO bid (b_id, b_auction_id, b_bidder_id, b_amount)
+        SELECT bid_seq.NEXTVAL,a.a_id,#{bidderID}, #{amount}
+        FROM auction a
+        WHERE a.a_product_id = #{productID}
+    </insert>
+</mapper>
