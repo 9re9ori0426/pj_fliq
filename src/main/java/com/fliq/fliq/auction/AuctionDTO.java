@@ -8,12 +8,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuctionDTO {
+    // 상품 정보
     private long p_id;
     private long p_users_id;
     private String p_title;
     private String p_description;
     private String p_sale_status;
     private String pi_storage;
+    private String c_name;
 
     // 경매 정보
     private long a_id;
@@ -32,4 +34,13 @@ public class AuctionDTO {
     private Long a_winner_id;
     private Long a_winning_price;
     private Long a_order_id;
+
+    // 교환여부와 경매 시작날짜 넘기기
+    private String p_trade_ok;
+    private String a_start_at_text;
+
+    // 최소 입찰금액 (현재 경매가격 + 1000원)
+    public long getMinBid() {
+        return a_current_price + 1000L;
+    }
 }

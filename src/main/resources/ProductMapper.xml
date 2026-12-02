@@ -7,9 +7,14 @@
 
     <select id="getAllProducts"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
+        <!-- 한국시간기준으로 경매남은시간 띄워주는로직 searchProducts와 getMyProducts에도 있음 -->
+        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage,
+        TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
+        'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
         LEFT JOIN product_image i ON p.p_id = i.pi_product_id
+        <!-- 경매상품을 띄워주기위해 씀 -->
+        LEFT JOIN auction a ON a.a_product_id = p.p_id
         WHERE p.p_sale_status != 'DELETED'
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
@@ -26,10 +31,13 @@
 
     <select id="searchProducts" parameterType="String"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
+        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage,
+        TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
+        'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
         <!-- 사진이 없는 상품도 목록에 남긴다. -->
         LEFT JOIN product_image i ON p.p_id = i.pi_product_id
+        LEFT JOIN auction a ON a.a_product_id = p.p_id
         WHERE p.p_sale_status != 'DELETED'
         AND (p.p_title LIKE #{pattern} OR p.p_description LIKE #{pattern})
         ORDER BY p.p_created_at DESC, p.p_id DESC
@@ -65,7 +73,7 @@
 
     <select id="selectProductDetail"
             resultType="com.fliq.fliq.product.ProductDetailDTO">
-        SELECT p.p_id, p.p_title, p.p_description, p.p_sale_price,
+        SELECT p.p_users_id, p.p_id, p.p_title, p.p_description, p.p_sale_price,
         p.p_sale_status, p.p_trade_ok, i.pi_storage
         FROM product p
         LEFT JOIN product_image i ON p.p_id = i.pi_product_id
@@ -77,9 +85,12 @@
     <select id="getMyProducts" parameterType="long"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
         SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price,
-        p.p_sale_status, i.pi_storage
+        p.p_sale_status, i.pi_storage,
+        TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
+        'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
         LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        LEFT JOIN auction a ON a.a_product_id = p.p_id
         WHERE p.p_users_id = #{sellerId}
         AND p.p_sale_status != 'DELETED'
         ORDER BY p.p_created_at DESC, p.p_id DESC
@@ -119,5 +130,31 @@
         AND p_sale_type = 'SALE'
         AND p_sale_status = 'AVAILABLE'
     </update>
+    <update id="markProductSold">
+        <!-- 다른 회원이 올린 판매중 상푸을 확인된 가격으로 구매한다.     -->
+                UPDATE product
+        SET p_sale_status = 'SOLD',
+        p_updated_at =SYSTIMESTAMP
+        WHERE p_id = #{o_product_id}
+        AND p_users_id != #{o_buyer_id}
+        AND p_sale_type ='SALE'
+        AND p_sale_status ='AVAILABLE'
+        AND p_sale_price =#{o_total_amount}
+    </update>
+
+    <insert id="insertPurchaseOrder">
+        <!--  INSERT ... SELECT로 현재 상품 가격을 주문 금액에 저장 한다. -->
+        INSERT INTO orders (o_id,o_product_id,o_buyer_id,o_total_amount)
+        SELECT orders_seq.NEXTVAL,p_id,#{o_buyer_id},p_sale_price
+        FROM product WHERE p_id = #{o_product_id}
+    </insert>
+
+    <select id="findMyPurchases" resultType="com.fliq.fliq.product.OrderDTO">
+        SELECT o.o_id, o.o_product_id, p.p_title, o.o_total_amount
+        FROM orders o
+        JOIN product p ON p.p_id = o.o_product_id
+        WHERE o.o_buyer_id = #{buyerId}
+        ORDER BY o.o_completed_at DESC, o.o_id DESC
+    </select>
 
 </mapper>

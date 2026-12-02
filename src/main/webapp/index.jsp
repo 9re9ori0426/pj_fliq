@@ -66,19 +66,35 @@
             <a id="filter-auction" class="fliq-button fliq-filter-auction" href="auction"
                aria-current="${not empty content}">경매</a>
         </nav>
+            <c:if test="${requestScope.myProducts}">
+                <nav class="fliq-filters" aria-label="내 상품 관리">
+                    <a class="fliq-button" href="<c:url value='/my-products'/>"
+                       aria-current="${not requestScope.purchaseList}">등록 상품</a>
+                    <a class="fliq-button" href="<c:url value='/my-products?tab=purchases'/>"
+                       aria-current="${requestScope.purchaseList}">구매 목록</a>
+                </nav>
+            </c:if>
 
-        <c:choose>
-            <c:when test="${not empty content}">
-                <jsp:include page="${content}"/>
-            </c:when>
-            <c:otherwise>
-                <jsp:include page="/views/product-feed.jsp"/>
-            </c:otherwise>
-        </c:choose>
+            <c:choose>
+                <%-- 내 상품 관리에서 구매 목록 탭을 선택하면 구매 내역을 표시한다. --%>
+                <c:when test="${requestScope.purchaseList}">
+                    <jsp:include page="/views/my-purchase.jsp"/>
+                </c:when>
+
+                <c:when test="${not empty content}">
+                    <jsp:include page="${content}"/>
+                </c:when>
+
+                <c:otherwise>
+                    <jsp:include page="/views/product-feed.jsp"/>
+                </c:otherwise>
+            </c:choose>
     </main>
 </div>
 
 <%-- 상품 카드가 만들어진 뒤 등장 효과를 연결한다. --%>
 <script defer src="${pageContext.request.contextPath}/js/product-card-motion.js?ui=2"></script>
+<%-- 경매 카운트다운 유저에게 보여주는 로직 --%>
+<script defer src="${pageContext.request.contextPath}/js/auction-countdown.js"></script>
 </body>
 </html>

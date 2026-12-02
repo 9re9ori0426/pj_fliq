@@ -60,6 +60,29 @@
     color: var(--fliq-muted);
     font-size: 14px;
 }
+/* 경매상품만 적용되는 css */
+.fliq-card__thumbnail {
+    position: relative;
+}
+
+.auction-hover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 여기까지 경매상품만 적용됨 */
+.fliq-card:hover .auction-hover,
+.fliq-card:focus-within .auction-hover {
+    opacity: 1;
+}
 
 .fliq-card__image {
     display: block;

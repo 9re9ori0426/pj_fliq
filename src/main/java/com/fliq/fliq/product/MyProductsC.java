@@ -31,8 +31,16 @@ public class MyProductsC extends HttpServlet {
         }
 
         if (request.getParameter("productId") == null) {
-            ProductSearchDAO.PDAO.listMyProducts(request, user.getU_id());
             request.setAttribute("myProducts", true);
+
+            // 탭에 따라 로그인 회원의 구매 목록 또는 등록 상품 조회
+            if ("purchases".equals(request.getParameter("tab"))) {
+                request.setAttribute("purchaseList", true);
+                request.setAttribute("orders",OrderDAO.findMyPurchase(user.getU_id()));
+
+            } else {
+                ProductSearchDAO.PDAO.listMyProducts(request, user.getU_id());
+            }
             request.getRequestDispatcher("/index.jsp").forward(request, response);
             return;
         }
