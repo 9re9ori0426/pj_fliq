@@ -14,7 +14,10 @@ import java.io.IOException;
 public class BidC extends HttpServlet {
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        // 로그인 체크로직 (로그인해야 입찰할수있게)
         if (SignupDAO.loginCheck(request)) {
+            // 입찰화면에서 경매상품상태조회
+            AuctionDAO.ADAO.selectAuction(request);
             request.setAttribute("content", "bid/bid.jsp");
             request.getRequestDispatcher("/index.jsp").forward(request, response);
         } else {

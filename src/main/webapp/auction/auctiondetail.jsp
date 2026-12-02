@@ -13,6 +13,9 @@
         </c:when>
 
         <c:otherwise>
+            <form action="auction">
+                <button>돌아가기</button>
+            </form>
             <%-- 클릭한 그 상품 한건을 표시해주게끔 띄워주기 --%>
             <h1><c:out value="${auction.p_title}"/></h1>
             <p class="auction-meta"><c:out value="${auction.c_name}"/></p>
