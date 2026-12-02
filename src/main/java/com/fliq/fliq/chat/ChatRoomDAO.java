@@ -43,5 +43,33 @@ public class ChatRoomDAO {
         }
     }
 
+    public static void findOrCreateChatRoom(HttpServletRequest request, long productId, long buyerId) {
+        Map<String, Long> params = new HashMap<>();
+        params.put("productId", productId);
+        params.put("buyerId", buyerId);
+
+        try (SqlSession ss = MyBatisDB.connect()) {
+            Long sellerId = ss.selectOne("chatMapper.findSeller", productId);
+
+            // 판매자가 없거나 내 상품일 때
+            if (sellerId == null || sellerId == buyerId) {
+                return;
+            }
+
+            // 이미 채팅방 있는지 검색, 없으면 생성
+            Long roomId = ss.selectOne("chatMapper.findExistingRoom", params);
+            if (roomId == null) {
+                if (ss.insert("chatMapper.makeRoom", params) != 1) {
+                    return;
+                }
+                ss.commit();
+                roomId = params.get("roomId");
+            }
+            request.setAttribute("roomId", roomId);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
 

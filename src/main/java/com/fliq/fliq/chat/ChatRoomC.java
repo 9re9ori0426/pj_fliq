@@ -21,7 +21,7 @@ public class ChatRoomC extends HttpServlet {
 
         // 로그인 안되어있으면 로그인 컨트롤러로 보냄
         if (user == null) {
-            response.sendRedirect(request.getContextPath() + "/login");
+            response.sendRedirect("login");
             return;
         }
 
@@ -32,7 +32,26 @@ public class ChatRoomC extends HttpServlet {
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        // 세션 연결, user 가져오기
+        HttpSession ss = request.getSession(false);
+        SignupDTO user = ss == null ? null : (SignupDTO) ss.getAttribute("user");
 
+        // 로그인 확인
+        if (user == null) {
+            response.sendRedirect("login");
+            return;
+        }
+
+        // productId 받기
+        long productId = Long.parseLong(request.getParameter("productId"));
+        // 채팅방 없으면 만들고 있으면 거기로 연결
+        ChatRoomDAO.findOrCreateChatRoom(request, productId, user.getU_id());
+
+        Long roomId = (Long) request.getAttribute("roomId");
+        if (roomId == null) {
+            return;
+        }
+        response.sendRedirect("chatMessage?roomId=" + roomId);
     }
 
 }

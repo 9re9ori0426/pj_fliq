@@ -34,12 +34,35 @@
         </if>
         ORDER BY cr.cr_created_at DESC, cr.cr_id DESC
     </select>
-    <!--    -->
-    <select id="findChatMessage" parameterType="long" resultType="com.fliq.fliq.chat.ChatMessageDTO">
+    <!--  roomId로 메시지 정보 조회  -->
+    <select id="findChatMessage" resultType="com.fliq.fliq.chat.ChatMessageDTO">
         SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
                 TO_CHAR(cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
         FROM chat_message cm JOIN users u ON u.u_id = cm.cm_sender_id
         WHERE cm.cm_chat_room_id = #{room_id}
         ORDER BY cm.cm_created_at, cm.cm_id
     </select>
+    <!--  productId로 판매자 찾기  -->
+    <select id="findSeller" resultType="long">
+        SELECT p_users_id
+        FROM product
+        WHERE p_id = #{productId}
+    </select>
+    <!--  productId와 buyerId로 이미 채팅방이 있는지 검색  -->
+    <select id="findExistingRoom" parameterType="map" resultType="long">
+        SELECT cr_id
+        FROM chat_room
+        WHERE cr_product_id = #{productId} AND cr_buyer_id = #{buyerId}
+    </select>
+    <!--  roomId랑 productId랑 buyerId로 채팅방 만들기  -->
+    <insert id="makeRoom" parameterType="map">
+        <!--  채팅방 번호 만들어서 roomId로 넘김  -->
+        <selectKey keyProperty="roomId" resultType="long" order="BEFORE">
+            SELECT chat_room_seq.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO chat_room (cr_id, cr_product_id, cr_seller_id, cr_buyer_id)
+        SELECT #{roomId}, p.p_id, p.p_users_id, #{buyerId}
+        FROM product p
+        WHERE p.p_id = #{productId} AND p.p_sale_type = 'SALE' AND p.p_sale_status = 'AVAILABLE' AND p.p_users_id != #{buyerId}
+    </insert>
 </mapper>
