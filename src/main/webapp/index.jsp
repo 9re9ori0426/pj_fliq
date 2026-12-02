@@ -28,7 +28,7 @@
             <c:choose>
                 <c:when test="${not empty sessionScope.user}">
                     <span><c:out value="${sessionScope.user.u_nickname}"/>님</span>
-                    <a class="fliq-button" href="chat">채팅방</a>
+                    <a class="fliq-button" href="chatRoom">채팅방</a>
                     <a class="fliq-button fliq-button--primary" href="product-register">상품 등록</a>
                     <a class="fliq-button" href="${pageContext.request.contextPath}/my-products">
                         내 상품 관리
