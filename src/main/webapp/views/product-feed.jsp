@@ -37,40 +37,64 @@
 
                                     <%-- 확인 창에서 취소하면 삭제 폼을 보내지 않는다. --%>
                                 <button type="submit" name="action" value="delete"
-                                        onclick="return confirm('이 상품을 삭제할까요?');">삭제</button>
+                                        onclick="return confirm('이 상품을 삭제할까요?');">삭제
+                                </button>
                             </form>
                         </div>
                     </details>
                 </c:if>
 
                 <div class="fliq-card__thumbnail">
-                    <%-- 경매태그일경우에만 hover시 화면 어두워지게끔 if문으로 분기를 나눔 --%>
+                        <%-- 종료 시각이 있는 경매 상품은 사진에 마우스를 올리면 남은 시간을 보여준다. --%>
                     <c:if test="${product.p_sale_type eq 'AUCTION' and not empty product.a_end_at_text}">
-                        <span class="auction-hover">
-                            종료까지 <b class="auction-time" data-end-at="${product.a_end_at_text}"></b>
-                        </span>
+        <span class="auction-hover">
+            남은 시간
+            <%-- auction-countdown.js가 data-end-at을 읽어 이 자리에 남은 시간을 표시한다. --%>
+            <b class="auction-time" data-end-at="${product.a_end_at_text}"></b>
+        </span>
                     </c:if>
+
                     <c:choose>
                         <c:when test="${not empty product.pi_storage}">
-                            <%-- 이전 사진 경로에는 웹앱 경로를 붙인다. --%>
+                            <%-- Cloudinary 사진은 DB에 저장된 HTTPS 주소를 그대로 사용한다. --%>
                             <c:choose>
                                 <c:when test="${fn:startsWith(product.pi_storage, 'https://')}">
                                     <c:set var="productImageUrl" value="${product.pi_storage}"/>
                                 </c:when>
                                 <c:otherwise>
+                                    <%-- 프로젝트 안에 저장한 사진은 앱 경로를 붙여 찾는다. --%>
                                     <c:url var="productImageUrl" value="/${product.pi_storage}"/>
                                 </c:otherwise>
                             </c:choose>
 
-                            <img class="fliq-card__image" loading="lazy"
+                            <img class="fliq-card__image"
+                                 loading="lazy"
                                  src="<c:out value='${productImageUrl}'/>"
                                  alt="<c:out value='${product.p_title}'/>">
                         </c:when>
-                        <c:otherwise><span>사진 없음</span></c:otherwise>
+                        <c:otherwise>
+                            <span>사진 없음</span>
+                        </c:otherwise>
                     </c:choose>
+
                 </div>
 
                 <div class="fliq-card__body">
+                    <div class="fliq-card__labels">
+                        <c:choose>
+                            <c:when test="${product.p_sale_type eq 'SALE'}">
+                                <span class="product-label">일반판매</span>
+                            </c:when>
+                            <c:when test="${product.p_sale_type eq 'AUCTION'}">
+                                <span class="product-label product-label--auction">경매</span>
+                            </c:when>
+                        </c:choose>
+
+                            <%-- 판매자가 교환을 허용한 상품에만 표시한다. --%>
+                        <c:if test="${product.p_trade_ok eq 'Y'}">
+                            <span class="product-label product-label--trade">교환 허용</span>
+                        </c:if>
+                    </div>
                     <h3 class="fliq-card__title">
                         <c:if test="${product.p_sale_type eq 'SALE'}">
                             <c:url var="detailUrl" value="/product-detail">
@@ -81,7 +105,7 @@
                                 <c:out value="${product.p_title}"/>
                             </a>
                         </c:if>
-                        <%-- 경매상품 클릭하면 경매로 넘어가지게 if문으로 분기처리 --%>
+                            <%-- 경매상품 클릭하면 경매로 넘어가지게 if문으로 분기처리 --%>
                         <c:if test="${product.p_sale_type eq 'AUCTION'}">
                             <%-- 해당상품의 id를 넘겨서 클릭시 그 해당상품의 detail페이지로 이동 --%>
                             <c:url var="auctionDetailUrl" value="/auction-detail">
@@ -94,14 +118,42 @@
                         </c:if>
                     </h3>
 
-                    <c:choose>
-                        <c:when test="${product.p_sale_type eq 'SALE'}">
-                            <p class="fliq-card__price">
-                                <fmt:formatNumber value="${product.p_sale_price}" pattern="#,##0"/>원
-                            </p>
-                        </c:when>
-                        <c:otherwise><p class="fliq-card__type">경매</p></c:otherwise>
-                    </c:choose>
+                    <div class="fliq-card__summary">
+                        <c:choose>
+                            <c:when test="${product.p_sale_type eq 'SALE'}">
+                                <p class="fliq-card__price">
+                                    <fmt:formatNumber value="${product.p_sale_price}" pattern="#,##0"/>원
+                                </p>
+
+                                <span class="fliq-card__status">
+                <c:choose>
+                    <c:when test="${product.p_sale_status eq 'AVAILABLE'}">판매중</c:when>
+                    <c:when test="${product.p_sale_status eq 'RESERVED'}">예약중</c:when>
+                    <c:when test="${product.p_sale_status eq 'SOLD'}">판매완료</c:when>
+                    <c:when test="${product.p_sale_status eq 'TRADED'}">교환완료</c:when>
+                    <c:when test="${product.p_sale_status eq 'ENDED'}">판매종료</c:when>
+                </c:choose>
+            </span>
+                            </c:when>
+
+                            <%-- 시작가가 조회된 경매에 가격과 입찰 정보를 표시한다. --%>
+                            <c:when test="${product.p_sale_type eq 'AUCTION' and not empty product.a_start_price}">
+                                <p class="fliq-card__price">
+                                    시작가 <fmt:formatNumber value="${product.a_start_price}" pattern="#,##0"/>원
+                                </p>
+
+                                <span class="fliq-card__status">
+                <c:choose>
+                    <c:when test="${product.a_status eq 'CANCELLED'}">취소</c:when>
+                    <c:when test="${product.a_status eq 'OPEN' and product.p_sale_status ne 'ENDED'}">
+                        입찰 <c:out value="${product.a_bid_count}"/>건
+                    </c:when>
+                    <c:otherwise>마감</c:otherwise>
+                </c:choose>
+            </span>
+                            </c:when>
+                        </c:choose>
+                    </div>
                 </div>
             </article>
         </c:forEach>

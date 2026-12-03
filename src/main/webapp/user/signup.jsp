@@ -9,6 +9,8 @@
     <%-- 공통 스타일 다음에 로그인·회원가입 스타일을 불러온다. --%>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/auth.css">
+    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
 </head>
 <body class="fliq-auth">
 <div class="fliq-auth__shell">

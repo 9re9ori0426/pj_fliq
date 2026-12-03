@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FLIQ</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=3">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=4">
+    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
 </head>
 <body>
 <div class="fliq-page">
@@ -16,7 +18,7 @@
         <form class="fliq-search" action="product-search">
             <label class="fliq-visually-hidden" for="keyword">상품명 또는 설명 검색</label>
 
-            <%-- 검색 결과에서도 입력한 검색어를 보여 준다. --%>
+                        <%-- 검색 결과에서도 입력한 검색어를 보여 준다. --%>
             <input id="keyword" type="text" name="keyword"
                    placeholder="상품명 또는 설명 검색"
                    value="<c:out value='${keyword}'/>">
@@ -119,6 +121,9 @@
 
         <div class="fliq-footer__bottom">
             <small>© FLIQ</small>
+            <button type="button" id="doom-open" class="fliq-footer__secret"
+                    aria-label="DOOM 게임 열기" aria-haspopup="dialog"
+                    aria-controls="doom-dialog">···</button>
         </div>
     </footer>
 </div>
@@ -127,5 +132,27 @@
 <script defer src="${pageContext.request.contextPath}/js/product-card-motion.js?ui=2"></script>
 <%-- 경매 카운트다운 유저에게 보여주는 로직 --%>
 <script defer src="${pageContext.request.contextPath}/js/auction-countdown.js"></script>
+<dialog id="doom-dialog" class="doom-dialog" aria-labelledby="doom-title">
+    <div class="doom-dialog__bar">
+        <h2 id="doom-title">DOOM</h2>
+
+        <form method="dialog">
+            <button type="submit" autofocus>닫기</button>
+        </form>
+    </div>
+
+    <iframe id="doom-player" class="doom-dialog__player"
+            title="DOOM 게임 화면"
+            sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+            referrerpolicy="no-referrer" allowfullscreen></iframe>
+
+    <p class="doom-dialog__help">
+        게임 화면에서 Play Solo를 누르세요.
+        <a id="doom-link" href="https://silentspacemarine.com/"
+           target="_blank" rel="noopener noreferrer">새 탭에서 열기</a>
+    </p>
+</dialog>
+
+<script defer src="${pageContext.request.contextPath}/js/doom-easter-egg.js"></script>
 </body>
 </html>
