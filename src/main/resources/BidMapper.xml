@@ -6,8 +6,10 @@
 <mapper namespace="bidSql">
     <insert id="insertBid">
         INSERT INTO bid (b_id, b_auction_id, b_bidder_id, b_amount)
-        SELECT bid_seq.NEXTVAL,a.a_id,#{bidderID}, #{amount}
+        SELECT bid_seq.NEXTVAL, a.a_id, #{bidderId}, #{amount}
         FROM auction a
-        WHERE a.a_product_id = #{productID}
+        JOIN product p ON p.p_id = a.a_product_id
+        WHERE a.a_product_id = #{productId}
+        AND p.p_users_id &lt;&gt; #{bidderId}
     </insert>
 </mapper>

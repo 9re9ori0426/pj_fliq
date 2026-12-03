@@ -9,6 +9,10 @@
             resultType="com.fliq.fliq.product.ProductSearchDTO">
         <!-- 한국시간기준으로 경매남은시간 띄워주는로직 searchProducts와 getMyProducts에도 있음 -->
         SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage,
+        a.a_start_price,
+        (SELECT MAX(b.b_amount)
+        FROM bid b
+        WHERE b.b_auction_id = a.a_id) AS a_highest_bid,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p

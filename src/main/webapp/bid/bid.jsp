@@ -21,18 +21,25 @@
 
         <p class="bid-confirm-price">입찰 금액 ${money}원</p>
 
+        <c:if test="${not empty bidError}">
+            <p role="alert"><c:out value="${bidError}"/></p>
+        </c:if>
+
         <div class="bid-controls">
             <a class="fliq-button" href="${detailUrl}">돌아가기</a>
 
-            <form method="post" action="<c:url value='/bid'/>">
-                <input type="hidden" name="productId" value="${auction.p_id}">
-                <input type="hidden" name="amount" value="<c:out value='${param.amount}'/>">
-                <input type="hidden" name="token" value="${sessionScope.auctionFormToken}">
+            <c:if test="${not empty auction and not empty sessionScope.user
+                          and auction.p_users_id ne sessionScope.user.u_id}">
+                <form method="post" action="<c:url value='/bid'/>">
+                    <input type="hidden" name="productId" value="${auction.p_id}">
+                    <input type="hidden" name="amount"
+                           value="<c:out value='${param.amount}'/>">
 
-                <button type="submit" class="fliq-button fliq-button--primary">
-                    ${money}원 입찰하기
-                </button>
-            </form>
+                    <button type="submit" class="fliq-button fliq-button--primary">
+                            ${money}원 입찰하기
+                    </button>
+                </form>
+            </c:if>
         </div>
     </div>
 </section>
