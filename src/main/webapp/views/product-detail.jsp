@@ -85,13 +85,12 @@
                     <c:url var="purchaseUrl" value="/product-purchase">
                         <c:param name="productId" value="${product.p_id}"/>
                     </c:url>
-
                     <a class="fliq-button fliq-button--primary sale-detail__buy"
                        href="${purchaseUrl}">구매하기</a>
+                    <form action="chatRoom" method="post">
+                        <button class="fliq-button" value="${product.p_id}" name="productId">채팅하기</button>
+                    </form>
                 </c:if>
-                <form action="chatRoom" method="post">
-                    <button class="fliq-button" value="${product.p_id}" name="productId">채팅하기</button>
-                </form>
                 <button>교환 제안</button>
             </section>
         </div>

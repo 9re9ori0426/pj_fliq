@@ -25,7 +25,11 @@
         ${room.p_sale_status}
     </p>
 
-    <button onclick="location.href='product-detail?productId=${room.cr_product_id}'">상품 보기</button>
+    <c:set var="productPath" value="${room.p_sale_type eq 'AUCTION' ? 'auction-detail' : 'product-detail'}"/>
+    <c:url var="productUrl" value="${productPath}">
+        <c:param name="productId" value="${room.cr_product_id}"/>
+    </c:url>
+    <button onclick="location.href='${productUrl}'">상품 보기</button>
     <button onclick="location.href='chatRoom'">채팅방 목록</button>
 </div>
 
@@ -51,9 +55,10 @@
         </li>
     </c:forEach>
 </ul>
-
-<label for="chatText">메시지</label>
-<input type="text" id="chatText">
-<button>전송</button>
+<form action="chatMessage" method="post">
+    <label>메시지</label>
+    <input type="text" name="textBody" required>
+    <button name="roomId" value="${room.cr_id}">전송</button>
+</form>
 </body>
 </html>

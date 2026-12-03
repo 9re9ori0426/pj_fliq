@@ -6,7 +6,7 @@
     <select id="findChatRoom" parameterType="map" resultType="com.fliq.fliq.chat.ChatRoomDTO">
         <!-- 채팅방id, 상품id, 판매자id, 구매자id, 상품이름, 상품판매상태('SALE', 'AUCTION'), 상품이미지, 가격, 상품가격상태(판매상태에 따라 다르게 표시 -->
         SELECT cr.cr_id, cr.cr_product_id, cr.cr_seller_id, cr.cr_buyer_id,
-        p.p_title, p.p_sale_status, pi.pi_storage,
+        p.p_title, p.p_sale_status, p.p_sale_type, pi.pi_storage,
         CASE
         WHEN p.p_sale_type = 'SALE' THEN p.p_sale_price
         ELSE COALESCE(w.b_amount, highest.highest_bid, a.a_start_price)
@@ -35,7 +35,7 @@
         ORDER BY cr.cr_created_at DESC, cr.cr_id DESC
     </select>
     <!--  roomId로 메시지 정보 조회  -->
-    <select id="findChatMessage" resultType="com.fliq.fliq.chat.ChatMessageDTO">
+    <select id="findChatMessageByRoomId" resultType="com.fliq.fliq.chat.ChatMessageDTO">
         SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
                 TO_CHAR(cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
         FROM chat_message cm JOIN users u ON u.u_id = cm.cm_sender_id
@@ -63,6 +63,41 @@
         INSERT INTO chat_room (cr_id, cr_product_id, cr_seller_id, cr_buyer_id)
         SELECT #{roomId}, p.p_id, p.p_users_id, #{buyerId}
         FROM product p
-        WHERE p.p_id = #{productId} AND p.p_sale_type = 'SALE' AND p.p_sale_status = 'AVAILABLE' AND p.p_users_id != #{buyerId}
+        WHERE p.p_id = #{productId}
+          AND p.p_sale_status = 'AVAILABLE'
+          AND p.p_users_id != #{buyerId}
+          AND (p.p_sale_type = 'SALE' OR (p.p_sale_type = 'AUCTION'
+                                          AND EXISTS (SELECT 1 FROM auction a
+                                                      WHERE a.a_product_id = p.p_id
+                                                      AND a.a_status = 'OPEN'
+                                                      AND a.a_end_at &gt; systimestamp)
+                                          )
+              )
     </insert>
+    <!--  판매나 경매가 열려있을 경우, 메시지 새로 만듬  -->
+    <insert id="makeMessage" parameterType="map">
+        <!--  새 채팅 id를 넘김  -->
+        <selectKey keyProperty="messageId" resultType="long" order="BEFORE">
+            SELECT chat_message_seq.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO chat_message (cm_id, cm_chat_room_id, cm_sender_id, cm_text_body)
+        SELECT #{messageId}, cr.cr_id, #{senderId}, #{textBody}
+        FROM chat_room cr
+        JOIN product p ON p.p_id = cr.cr_product_id
+        WHERE cr.cr_id = #{roomId} AND (cr.cr_seller_id = #{senderId} OR cr.cr_buyer_id = #{senderId})
+        AND ((p.p_sale_type = 'SALE' AND p.p_sale_status IN ('AVAILABLE', 'RESERVED'))
+            OR (p.p_sale_type = 'AUCTION' AND p.p_sale_status = 'AVAILABLE'
+            AND EXISTS (SELECT 1 FROM auction a
+                        WHERE a.a_product_id = p.p_id AND a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp)
+            )
+        )
+    </insert>
+    <!--  메시지id로 메시지 조회  -->
+    <select id="findChatMessageByMessageId" parameterType="long" resultType="com.fliq.fliq.chat.ChatMessageDTO">
+        SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
+               TO CHAR(cm.cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
+        FROM chat_message cm
+        JOIN users u ON u.u_id = cm.cm_sender_id
+        WHERE cm.cm_id = #{messageId}
+    </select>
 </mapper>

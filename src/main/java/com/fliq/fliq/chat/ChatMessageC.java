@@ -14,9 +14,8 @@ import java.io.IOException;
 public class ChatMessageC extends HttpServlet {
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        // 세션 및 로그인 확인
         HttpSession ss = request.getSession(false);
-
-        // 로그인 확인
         SignupDTO user = ss == null ? null : (SignupDTO) ss.getAttribute("user");
         if (user == null) {
             response.sendRedirect("login");
@@ -29,7 +28,27 @@ public class ChatMessageC extends HttpServlet {
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        request.setCharacterEncoding("UTF-8");
 
+        // 세션 및 로그인 확인
+        HttpSession ss = request.getSession(false);
+        SignupDTO user = ss == null ? null : (SignupDTO) ss.getAttribute("user");
+        if (user == null) {
+            response.sendRedirect("login");
+            return;
+        }
+
+        // roomId랑 textBody를 받아옴
+        long roomId = Long.parseLong(request.getParameter("roomId"));
+        String textBody = request.getParameter("textBody");
+
+        // 메시지 전송 및 저장
+        ChatMessageDAO.saveMessage(request, roomId, user.getU_id(), textBody);
+        // 메시지 insert 0건일 경우 종료
+        if (request.getAttribute("savedMessage") == null) {
+            return;
+        }
+        response.sendRedirect("chatMessage?roomId=" + roomId);
     }
 
 }

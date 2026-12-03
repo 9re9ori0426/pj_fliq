@@ -41,7 +41,12 @@
         <!--   클릭한 상품조회     -->
         WHERE b.b_auction_id = a.a_id),
         a.a_start_price
-        ) AS a_current_price
+        ) AS a_current_price, p.p_sale_status,
+        CASE
+            WHEN a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp
+            THEN 'Y'
+            ELSE 'N'
+        END AS a_open
         FROM product p
         <!-- 두 테이블을 조회 (경매테이블이 참조하는 상품번호연결) -->
         JOIN auction a ON a.a_product_id = p.p_id

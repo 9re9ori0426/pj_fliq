@@ -93,15 +93,19 @@
                                    placeholder="금액 입력 (원)" data-min-bid="${auction.minBid}"
                                    aria-describedby="bidHint bidMessage">
                             <button type="submit">입찰 확인</button>
-                            <button type="button" disabled>채팅하기</button>
                         </div>
-
                         <p id="bidHint">
                             최소 <fmt:formatNumber value="${auction.minBid}" pattern="#,##0"/>원
                             · 1,000원의 배수 제한 없음
                         </p>
                         <p id="bidMessage" role="alert"></p>
                     </form>
+                    <c:if test="${not empty sessionScope.user and sessionScope.user.u_id ne auction.p_users_id
+                                  and auction.p_sale_status eq 'AVAILABLE' and auction.a_open eq 'Y'}">
+                        <form action="chatRoom" method="post">
+                            <button class="fliq-button" value="${auction.p_id}" name="productId">채팅하기</button>
+                        </form>
+                    </c:if>
 
                     <c:if test="${auction.p_trade_ok eq 'Y'}">
                         <p class="auction-trade-note">첫 입찰 이후 교환 제안 불가</p>

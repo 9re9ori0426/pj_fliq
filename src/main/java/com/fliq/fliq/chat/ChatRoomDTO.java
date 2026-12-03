@@ -16,6 +16,7 @@ public class ChatRoomDTO {
 //  PRODUCT 정보
     private String p_title;
     private String p_sale_status;
+    private String p_sale_type;
     private String pi_storage;
     private Long display_price;
     private String price_label; // 판매가, 현재 경매가, 시작가, 낙찰가
