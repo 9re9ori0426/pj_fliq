@@ -73,6 +73,7 @@
                         <span class="auction-end">
                             종료까지
                             <span class="auction-time" data-end-at="${auction.a_end_at_text}"></span>
+                        </span>
                         <span>
                             종료 <c:out value="${fn:replace(fn:substring(auction.a_end_at_text, 0, 19), 'T', ' ')}"/> KST
                         </span>
@@ -83,6 +84,13 @@
                         시작 시각 <c:out value="${auction.a_start_at_text}"/> KST
                     </p>
 
+                        <%-- 로그인한 회원이 이 경매를 올린 사람인지 확인 --%>
+                    <c:set var="isAuctionSeller"
+                           value="${not empty sessionScope.user
+                                    and auction.p_users_id eq sessionScope.user.u_id}"/>
+                        <%-- 조건추가 open status에서 cancelled랑 trade)closed, won, NO_bids일때도 숨김 반대로 OPEN일때만 보여주게 --%>
+                    <c:set var="showAuctionActions"
+                           value="${auction.a_status eq 'OPEN' and not isAuctionSeller}"/>
                         <%-- user가 입력한 입찰금액이 최소입찰금액에서 문제없는지를 우선 js에 넘겨서 판단 --%>
                     <form id="bidForm" method="get" action="<c:url value='/bid'/>">
                         <input type="hidden" name="productId" value="${auction.p_id}">
@@ -91,8 +99,13 @@
                         <div class="auction-bid-row">
                             <input id="bidAmount" name="amount" type="text" inputmode="numeric"
                                    placeholder="금액 입력 (원)" data-min-bid="${auction.minBid}"
-                                   aria-describedby="bidHint bidMessage">
-                            <button type="submit">입찰 확인</button>
+                                   aria-describedby="bidHint bidMessage"
+                                   <%-- 경매 상품 당사자면 금액입력칸도 입력못하게 막아버림 --%>
+                                ${isAuctionSeller ? 'disabled' : ''}>
+                                <%-- 경매 상품 당사자면 버튼이없고 아닐경우엔 버튼이 나오게끔 --%>
+                            <c:if test="${not isAuctionSeller}">
+                                <button type="submit">입찰 확인</button>
+                            </c:if>
                         </div>
                         <p id="bidHint">
                             최소 <fmt:formatNumber value="${auction.minBid}" pattern="#,##0"/>원

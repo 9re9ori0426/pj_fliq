@@ -7,8 +7,9 @@
 <!--  경매페이지 상품들 조회  -->
     <select id="selectAuctionList"
             resultType="com.fliq.fliq.auction.AuctionDTO">
-        <!--   상품의 시작가를 띄워주는 sql문    -->
-        SELECT p.p_id, p.p_title, a.a_start_price,i.pi_storage,
+        <!--   상품의 시작가와 현재 입찰 최고가를 띄워주는 sql문    -->
+        SELECT p.p_id, p.p_title, a.a_start_price, i.pi_storage, (SELECT MAX(b.b_amount) FROM bid b
+        WHERE b.b_auction_id = a.a_id) AS a_highest_bid,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
@@ -28,7 +29,7 @@
             parameterType="long"
             resultType="com.fliq.fliq.auction.AuctionDTO">
         <!-- To_CHAR, TIME ZONE은 +09:00은 표준시간이아니라 KST로 표시하기위해서 넣었음 -->
-        SELECT p.p_id, a.a_id, p.p_users_id, p.p_title, p.p_description, c.c_name, p.p_trade_ok, i.pi_storage, a.a_start_price,TO_CHAR(a.a_start_at AT TIME ZONE '+09:00',
+        SELECT p.p_id, a.a_id, a.a_status , p.p_users_id, p.p_title, p.p_description, c.c_name, p.p_trade_ok, i.pi_storage, a.a_start_price,TO_CHAR(a.a_start_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD HH24:MI:SS') AS a_start_at_text,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text,
