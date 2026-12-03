@@ -32,6 +32,8 @@ public class ChatRoomC extends HttpServlet {
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        request.setCharacterEncoding("UTF-8");
+
         // 세션 연결, user 가져오기
         HttpSession ss = request.getSession(false);
         SignupDTO user = ss == null ? null : (SignupDTO) ss.getAttribute("user");
