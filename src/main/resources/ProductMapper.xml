@@ -8,16 +8,13 @@
     <!-- 메인의 최근 등록 상품. 일반판매와 경매를 최신순으로 보여준다. -->
     <select id="getAllProducts"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
-        SELECT p.p_id,
-        p.p_title,
-        p.p_sale_type,
-        p.p_sale_price,
-        p.p_sale_status,
-        p.p_trade_ok,
-        i.pi_storage,
-        a.a_status,
-        a.a_start_price,
-        <!-- 현재 경매 번호에 연결된 입찰 건수를 DTO의 a_bid_count에 담는다. -->
+        <!-- 한국시간기준으로 경매남은시간 띄워주는로직 searchProducts와 getMyProducts에도 있음 -->
+        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage,
+        a.a_start_price,  p.p_sale_status, p.p_trade_ok,
+        (SELECT MAX(b.b_amount),
+        FROM bid b
+        WHERE b.b_auction_id = a.a_id) AS a_highest_bid,
+      <!-- 현재 경매 번호에 연결된 입찰 건수를 DTO의 a_bid_count에 담는다. -->
         (SELECT COUNT(*)
         FROM bid b
         WHERE b.b_auction_id = a.a_id) AS a_bid_count,

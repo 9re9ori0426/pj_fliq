@@ -26,8 +26,12 @@ public class BidC extends HttpServlet {
         }
     }
 
-    public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+    public void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
 
+        long productId = BidDAO.BDAO.insertBid(request);
+        response.sendRedirect(request.getContextPath()
+                + "/auction-detail?productId=" + productId);
     }
 
 }

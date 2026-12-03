@@ -57,7 +57,8 @@
                 <p>일반판매, 경매, 교환 상품을 둘러보세요.</p>
             </section>
         </c:if>
-
+            <%-- 전체, 일반판매, 경매를 auction과 bid에서는 숨김처리(이버튼이 필요가없음) --%>
+            <c:if test="${empty content or content eq 'auction/auction.jsp'}">
         <nav class="fliq-filters" aria-label="판매 방식">
             <a id="filter-all" class="fliq-button" href="home#product-list"
                aria-current="${empty content and not saleOnly and empty keyword and not requestScope.myProducts}">
@@ -68,6 +69,7 @@
             <a id="filter-auction" class="fliq-button fliq-filter-auction" href="auction"
                aria-current="${not empty content}">경매</a>
         </nav>
+            </c:if>
             <c:if test="${requestScope.myProducts}">
                 <nav class="fliq-filters" aria-label="내 상품 관리">
                     <a class="fliq-button" href="<c:url value='/my-products'/>"
