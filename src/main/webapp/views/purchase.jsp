@@ -8,6 +8,8 @@
     <title>구매 확인 | FLIQ</title>
     <link rel="stylesheet" href="<c:url value='/css/home.css?ui=3'/>">
     <link rel="stylesheet" href="<c:url value='/css/product-detail.css?ui=3'/>">
+    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
 </head>
 <body>
 <main class="purchase-confirmation">

@@ -504,3 +504,43 @@ body {
         padding-inline: 16px;
     }
 }
+/* © FLIQ는 왼쪽, 숨은 버튼은 오른쪽에 배치 */
+.fliq-footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.fliq-footer__secret {
+    min-width: 44px;
+    min-height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: transparent;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: color 150ms ease;
+}
+
+/* 버튼 자리에 마우스를 올리거나 Tab으로 이동하면 점이 보인다. */
+.fliq-footer__secret:hover,
+.fliq-footer__secret:focus-visible {
+    color: #b8c5d9;
+}
+
+.fliq-footer__secret:focus-visible {
+    outline: 2px solid #b8c5d9;
+    outline-offset: 2px;
+}
+
+/* 터치 화면에서는 단서가 되도록 점을 희미하게 표시한다. */
+@media (hover: none) {
+    .fliq-footer__secret {
+        min-height: 44px;
+        color: #6d7d97;
+    }
+}
