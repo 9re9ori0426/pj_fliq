@@ -5,87 +5,162 @@
 
 <mapper namespace="productMapper">
 
+    <!-- 메인의 최근 등록 상품. 일반판매와 경매를 최신순으로 보여준다. -->
     <select id="getAllProducts"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
-        <!-- 한국시간기준으로 경매남은시간 띄워주는로직 searchProducts와 getMyProducts에도 있음 -->
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage,
+        SELECT p.p_id,
+        p.p_title,
+        p.p_sale_type,
+        p.p_sale_price,
+        p.p_sale_status,
+        p.p_trade_ok,
+        i.pi_storage,
+        a.a_status,
+        a.a_start_price,
+        <!-- 현재 경매 번호에 연결된 입찰 건수를 DTO의 a_bid_count에 담는다. -->
+        (SELECT COUNT(*)
+        FROM bid b
+        WHERE b.b_auction_id = a.a_id) AS a_bid_count,
+        <!-- 사진 호버 타이머가 읽을 수 있도록 종료 시각에 시간대까지 붙인다. -->
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
-        LEFT JOIN product_image i ON p.p_id = i.pi_product_id
-        <!-- 경매상품을 띄워주기위해 씀 -->
+        <!-- 사진이 없는 상품과 경매 정보가 없는 일반판매 상품도 목록에 포함한다. -->
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
-        WHERE p.p_sale_status != 'DELETED'
+        WHERE p.p_sale_status IN ('AVAILABLE', 'RESERVED')
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
 
+    <!-- 일반판매 탭. 교환을 허용한 상품에는 카드에 '교환 허용'을 표시한다. -->
     <select id="getSaleProducts"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
+        SELECT p.p_id,
+        p.p_title,
+        p.p_sale_type,
+        p.p_sale_price,
+        p.p_sale_status,
+        p.p_trade_ok,
+        i.pi_storage
         FROM product p
-        LEFT JOIN product_image i ON p.p_id = i.pi_product_id
-        WHERE p.p_sale_status != 'DELETED'
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        WHERE p.p_sale_status IN ('AVAILABLE', 'RESERVED')
         AND p.p_sale_type = 'SALE'
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
 
-    <select id="searchProducts" parameterType="String"
+    <!-- 상품명 또는 설명에 검색어가 포함된 상품을 보여준다. -->
+    <select id="searchProducts"
+            parameterType="String"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage,
+        SELECT p.p_id,
+        p.p_title,
+        p.p_sale_type,
+        p.p_sale_price,
+        p.p_sale_status,
+        p.p_trade_ok,
+        i.pi_storage,
+        a.a_status,
+        a.a_start_price,
+        (SELECT COUNT(*)
+        FROM bid b
+        WHERE b.b_auction_id = a.a_id) AS a_bid_count,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
-        <!-- 사진이 없는 상품도 목록에 남긴다. -->
-        LEFT JOIN product_image i ON p.p_id = i.pi_product_id
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
-        WHERE p.p_sale_status != 'DELETED'
+        WHERE p.p_sale_status IN ('AVAILABLE', 'RESERVED')
         AND (p.p_title LIKE #{pattern} OR p.p_description LIKE #{pattern})
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
 
+    <!-- 상품 등록 폼에 표시할 카테고리 목록을 가져온다. -->
     <select id="selectAllCategory"
             resultType="com.fliq.fliq.productregister.CategoryDTO">
-        SELECT * FROM category
+        SELECT *
+        FROM category
     </select>
 
+    <!-- 상품 등록 때 발급받은 상품 번호에 이미지 주소를 연결한다. -->
     <insert id="insertProductImage"
             parameterType="com.fliq.fliq.productregister.ProductRegisterDTO">
-        INSERT INTO product_image (pi_product_id, pi_storage)
-        VALUES (#{p_id}, #{pi_storage})
+        INSERT INTO product_image (
+        pi_product_id,
+        pi_storage
+        )
+        VALUES (
+        #{p_id},
+        #{pi_storage}
+        )
     </insert>
 
+    <!-- 로그인한 판매자 번호로 일반판매 상품을 등록한다. -->
     <insert id="insertProduct"
             parameterType="com.fliq.fliq.productregister.ProductRegisterDTO">
+
+        <!-- INSERT 전에 상품 번호를 받아 DTO에 담아두면 이미지 등록에도 같은 번호를 쓸 수 있다. -->
         <selectKey keyProperty="p_id" resultType="int" order="BEFORE">
-            SELECT product_seq.NEXTVAL FROM dual
+            SELECT product_seq.NEXTVAL
+            FROM dual
         </selectKey>
 
         INSERT INTO product (
-        p_id, p_users_id, p_category_id, p_sale_type,
-        p_trade_ok, p_title, p_description, p_sale_price
+        p_id,
+        p_users_id,
+        p_category_id,
+        p_sale_type,
+        p_trade_ok,
+        p_title,
+        p_description,
+        p_sale_price
         )
         VALUES (
-        #{p_id}, #{p_users_id}, #{p_category_id}, 'SALE',
-        #{p_trade_ok}, #{p_title}, #{p_description, jdbcType=VARCHAR},
+        #{p_id},
+        #{p_users_id},
+        #{p_category_id},
+        'SALE',
+        #{p_trade_ok},
+        #{p_title},
+        #{p_description, jdbcType=VARCHAR},
         #{p_sale_price}
         )
     </insert>
 
+    <!-- 일반판매 상품의 상세 페이지에 표시할 정보와 사진을 조회한다. -->
     <select id="selectProductDetail"
             resultType="com.fliq.fliq.product.ProductDetailDTO">
-        SELECT p.p_users_id, p.p_id, p.p_title, p.p_description, p.p_sale_price,
-        p.p_sale_status, p.p_trade_ok, i.pi_storage
+        SELECT p.p_users_id,
+        p.p_id,
+        p.p_title,
+        p.p_description,
+        p.p_sale_price,
+        p.p_sale_status,
+        p.p_trade_ok,
+        i.pi_storage
         FROM product p
-        LEFT JOIN product_image i ON p.p_id = i.pi_product_id
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
         WHERE p.p_id = #{productId}
         AND p.p_sale_type = 'SALE'
         AND p.p_sale_status != 'DELETED'
     </select>
 
-    <select id="getMyProducts" parameterType="long"
+    <!-- 내 상품 관리에서는 로그인한 판매자가 등록한 상품만 조회한다. -->
+    <select id="getMyProducts"
+            parameterType="long"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price,
-        p.p_sale_status, i.pi_storage,
+        SELECT p.p_id,
+        p.p_title,
+        p.p_sale_type,
+        p.p_sale_price,
+        p.p_sale_status,
+        p.p_trade_ok,
+        i.pi_storage,
+        a.a_status,
+        a.a_start_price,
+        (SELECT COUNT(*)
+        FROM bid b
+        WHERE b.b_auction_id = a.a_id) AS a_bid_count,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
@@ -96,10 +171,13 @@
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
 
-    <!-- 수정 폼을 열 때 상품 번호와 로그인 회원 번호를 함께 확인한다. -->
+    <!-- 수정 폼에는 본인이 등록한 판매 중 일반상품의 기존 값을 채운다. -->
     <select id="getMyEditableProduct"
             resultType="com.fliq.fliq.product.ProductDetailDTO">
-        SELECT p_id, p_title, p_description, p_sale_price
+        SELECT p_id,
+        p_title,
+        p_description,
+        p_sale_price
         FROM product
         WHERE p_id = #{p_id}
         AND p_users_id = #{p_users_id}
@@ -107,6 +185,7 @@
         AND p_sale_status = 'AVAILABLE'
     </select>
 
+    <!-- 수정 요청을 처리할 때도 판매자와 현재 판매 상태를 확인한다. -->
     <update id="updateMyProduct">
         UPDATE product
         SET p_title = #{p_title},
@@ -119,7 +198,7 @@
         AND p_sale_status = 'AVAILABLE'
     </update>
 
-    <!-- 다른 테이블에서 참조하는 상품 번호를 보존하고 삭제 시각을 기록한다. -->
+    <!-- 주문 등에서 참조하는 상품 번호를 보존하고 삭제 상태와 시각을 기록한다. -->
     <update id="deleteMyProduct">
         UPDATE product
         SET p_sale_status = 'DELETED',
@@ -130,4 +209,5 @@
         AND p_sale_type = 'SALE'
         AND p_sale_status = 'AVAILABLE'
     </update>
+
 </mapper>

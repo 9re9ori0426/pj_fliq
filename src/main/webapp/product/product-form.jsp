@@ -11,6 +11,8 @@
     <%-- 홈의 공통 색상과 버튼을 먼저 불러오고, 등록 화면 스타일을 적용한다. --%>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-register-form.css">
+    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
 </head>
 <body>
 <div class="fliq-page register-page">

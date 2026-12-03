@@ -9,6 +9,8 @@
     <title>구매 상세 | FLIQ</title>
     <link rel="stylesheet" href="<c:url value='/css/home.css'/>">
     <link rel="stylesheet" href="<c:url value='/css/product-detail.css'/>">
+    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
 </head>
 <body>
 <main class="sale-detail">
