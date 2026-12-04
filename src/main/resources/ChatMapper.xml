@@ -7,10 +7,12 @@
         <!-- 채팅방id, 상품id, 판매자id, 구매자id, 상품이름, 상품판매상태('SALE', 'AUCTION'), 상품이미지, 가격, 상품가격상태(판매상태에 따라 다르게 표시 -->
         SELECT cr.cr_id, cr.cr_product_id, cr.cr_seller_id, cr.cr_buyer_id,
         p.p_title, p.p_sale_status, p.p_sale_type, pi.pi_storage,
+        <!--  표시 가격 : 일반 판매면 판매가, 경매면 낙찰가/최고경매가/시작가 중에 가장 큰거  -->
         CASE
         WHEN p.p_sale_type = 'SALE' THEN p.p_sale_price
         ELSE COALESCE(w.b_amount, highest.highest_bid, a.a_start_price)
         END AS display_price,
+        <!--  표시 가격의 의미 표시 : 일반 판매면 판매가, 낙찰 됐으면 낙찰가, 입찰 안됐으면 시작가, 입찰 종료 안됐으면 현재 경매가, 아니면 마지막 입찰가  -->
         CASE
         WHEN p.p_sale_type = 'SALE' THEN '판매가'
         WHEN w.b_amount IS NOT NULL THEN '낙찰가'
@@ -23,18 +25,21 @@
         LEFT JOIN product_image pi ON pi.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
         LEFT JOIN bid w ON w.b_auction_id = a.a_id AND w.b_id = a.a_winning_bid_id
+        <!--  최고 입찰만 선택  -->
         LEFT JOIN (
         SELECT b_auction_id, Max(b_amount) AS highest_bid
         FROM bid
         GROUP BY b_auction_id
         ) highest ON highest.b_auction_id = a.a_id
         WHERE (cr.cr_seller_id = #{userId} OR cr.cr_buyer_id = #{userId})
+        <!--  원래 userId로 전채 채팅방을 조회하는 거지만, roodId가 주어진 경우에는 특정 채팅방을 조회  -->
         <if test="roomId != null">
             AND cr.cr_id = #{roomId}
         </if>
+        <!--  생성 역순으로 정렬  -->
         ORDER BY cr.cr_created_at DESC, cr.cr_id DESC
     </select>
-    <!--  roomId로 메시지 정보 조회  -->
+    <!--  roomId로 메시지들 조회  -->
     <select id="findChatMessageByRoomId" resultType="com.fliq.fliq.chat.ChatMessageDTO">
         SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
                 TO_CHAR(cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
@@ -63,6 +68,7 @@
         INSERT INTO chat_room (cr_id, cr_product_id, cr_seller_id, cr_buyer_id)
         SELECT #{roomId}, p.p_id, p.p_users_id, #{buyerId}
         FROM product p
+        <!--  판매중이고, 내 물건에 채팅 거는거 아니고, (일반판매이거나, 아직 종료되지 않은 경매)  -->
         WHERE p.p_id = #{productId}
           AND p.p_sale_status = 'AVAILABLE'
           AND p.p_users_id != #{buyerId}
@@ -84,6 +90,7 @@
         SELECT #{messageId}, cr.cr_id, #{senderId}, #{textBody}
         FROM chat_room cr
         JOIN product p ON p.p_id = cr.cr_product_id
+        <!--  송신자가 판매자/구매자이고, ((일반판매이고 판매중이거나 예약중)이거나 (경매이고 판매중이고 입찰가능할 경우))  -->
         WHERE cr.cr_id = #{roomId} AND (cr.cr_seller_id = #{senderId} OR cr.cr_buyer_id = #{senderId})
         AND ((p.p_sale_type = 'SALE' AND p.p_sale_status IN ('AVAILABLE', 'RESERVED'))
             OR (p.p_sale_type = 'AUCTION' AND p.p_sale_status = 'AVAILABLE'

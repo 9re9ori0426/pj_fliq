@@ -4,7 +4,7 @@
 <html>
 <head>
     <title> - Chat Messages - </title>
-    <script src="/chat/chatRoom.js" defer></script>
+    <script src="${pageContext.request.contextPath}/chat/chatRoom.js" defer></script>
     <link rel="stylesheet" href="chat/chatMessages.css">
 </head>
 <body>
@@ -57,9 +57,10 @@
     </c:forEach>
 </ul>
 <form class="chat-compose" action="chatMessage" method="post">
+    <input type="hidden" name="roomId" value="${room.cr_id}"/>
     <label>메시지</label>
     <input type="text" name="textBody" required>
-    <button name="roomId" value="${room.cr_id}">전송</button>
+    <button type="submit">전송</button>
 </form>
 </body>
 </html>

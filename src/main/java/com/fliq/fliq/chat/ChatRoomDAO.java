@@ -10,9 +10,11 @@ public class ChatRoomDAO {
     // userId로 채팅방들의 정보를 찾고 rooms로 넘겨서 ChatRoomC에서 받음
     public static void findChatRooms(HttpServletRequest request, long userId) {
         try (SqlSession ss = MyBatisDB.connect()) {
+            // map으로 파라미터 값 받기
             Map<String, Long> param = new HashMap<>();
             param.put("userId", userId);
 
+            // userId만으로 채팅방들 찾아오기
             List<ChatRoomDTO> rooms = ss.selectList("chatMapper.findChatRoom", param);
 
             request.setAttribute("rooms", rooms);
@@ -23,11 +25,13 @@ public class ChatRoomDAO {
 
     // userId랑 roomId를 받고 특정 채팅방을 찾아서 채팅들을 읽고 chatMessageC로 보냄
     public static void loadChatRoom(HttpServletRequest request, long userId, long roomId) {
+        // map으로 userId랑 roomId 파라미터 받기
         Map<String, Long> params = new HashMap<>();
         params.put("userId", userId);
         params.put("roomId", roomId);
 
         try (SqlSession ss = MyBatisDB.connect()) {
+            // userId랑 roomId로 채팅방 하나 불러오기
             ChatRoomDTO room = ss.selectOne("chatMapper.findChatRoom", params);
 
             // 방이 없으면 채팅 조회로 안 넘어가게
@@ -36,6 +40,7 @@ public class ChatRoomDAO {
             }
 
             request.setAttribute("room", room);
+            // 메시지들 조회
             ChatMessageDAO.loadMessages(request, roomId);
         }
         catch (Exception e) {
@@ -43,7 +48,8 @@ public class ChatRoomDAO {
         }
     }
 
-    public static void findOrCreateChatRoom(HttpServletRequest request, long productId, long buyerId) {
+    public static void findOrCreateChatRoom(HttpServletRequest request, long buyerId) {
+        long productId = Long.parseLong(request.getParameter("productId"));
         Map<String, Long> params = new HashMap<>();
         params.put("productId", productId);
         params.put("buyerId", buyerId);
@@ -56,8 +62,9 @@ public class ChatRoomDAO {
                 return;
             }
 
-            // 이미 채팅방 있는지 검색, 없으면 생성
+            // 이미 채팅방 있는지 검색
             Long roomId = ss.selectOne("chatMapper.findExistingRoom", params);
+            // 없으면 생성
             if (roomId == null) {
                 if (ss.insert("chatMapper.makeRoom", params) != 1) {
                     return;

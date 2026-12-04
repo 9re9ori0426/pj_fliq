@@ -29,6 +29,7 @@ public class ChatMessageC extends HttpServlet {
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        request.setCharacterEncoding("UTF-8");
         // 세션 및 로그인 확인
         HttpSession ss = request.getSession(false);
         SignupDTO user = ss == null ? null : (SignupDTO) ss.getAttribute("user");
@@ -37,18 +38,13 @@ public class ChatMessageC extends HttpServlet {
             return;
         }
 
-        // roomId랑 textBody를 받아옴
-        long roomId = Long.parseLong(request.getParameter("roomId"));
-        String textBody = request.getParameter("textBody");
-
         // 메시지 전송 및 저장
-        ChatMessageDAO.saveMessage(request, roomId, user.getU_id(), textBody);
+        ChatMessageDAO.saveMessage(request, user.getU_id());
         // 저장된 메시지
         ChatMessageDTO savedMessage = (ChatMessageDTO) request.getAttribute("savedMessage");
 
-        // json으로 변환
+        // json형식으로 savedMessage 작성
         response.setContentType("application/json");
-        request.setCharacterEncoding("UTF-8");
         new Gson().toJson(savedMessage, response.getWriter());
     }
 
