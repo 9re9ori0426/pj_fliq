@@ -67,14 +67,32 @@
                                 일반판매
                             </label>
 
-                            <%-- 경매 등록 기능이 연결되면 이 선택지를 활성화한다. --%>
-                            <label class="register-option-disabled">
-                                <input type="radio" name="productType" value="AUCTION" disabled>
-                                경매 (준비 중)
+                            <%-- 경매 등록 기능 연결 --%>
+                            <label>
+                                <input type="radio" name="productType" value="AUCTION">
+                                경매
                             </label>
                         </div>
                     </fieldset>
-
+                    <%-- 경매시작가와 경매기간을 사용자가 입력하게끔 일반상품일때는 보이지않음 --%>
+                    <div id="registerAuctionFields" hidden>
+                        <label class="register-field">
+                            경매 시작가 (원)
+                            <input type="number" name="auctionStartPrice"
+                                   min="1000" max="999999999999" step="1" required disabled>
+                        </label>
+                        <label class="register-field">
+                            경매 기간
+                            <select name="auctionPeriodCode" required disabled>
+                                <option value="">경매 기간 선택</option>
+                                <option value="W1">1주</option>
+                                <option value="W2">2주</option>
+                                <option value="W3">3주</option>
+                                <option value="M1">1달</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="registerSaleFields">
                     <label class="register-field">
                         판매가 (원)
                         <input type="number" name="price" min="0" max="9999999999"
@@ -94,6 +112,7 @@
                             </label>
                         </div>
                     </fieldset>
+                    </div>
                 </div>
 
                 <div class="register-actions">

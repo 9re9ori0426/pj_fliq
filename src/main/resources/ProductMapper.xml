@@ -124,11 +124,34 @@
         #{p_id},
         #{p_users_id},
         #{p_category_id},
-        'SALE',
+        #{p_sale_type},
         #{p_trade_ok},
         #{p_title},
         #{p_description, jdbcType=VARCHAR},
         #{p_sale_price}
+        )
+    </insert>
+    <!-- 경매 insert는 상품등록에서 진행되는거라서 여기서진행-->
+    <insert id="insertAuction"
+            parameterType="com.fliq.fliq.productregister.ProductRegisterDTO">
+        INSERT INTO auction (
+        a_id, a_product_id, a_start_price, a_period_code, a_start_at, a_end_at
+        )
+        VALUES (
+        auction_seq.NEXTVAL, #{p_id}, #{a_start_price},
+        #{a_period_code, jdbcType=VARCHAR},
+        SYSTIMESTAMP,
+        <!-- 현재날짜 + 고른날짜를 경매종료시간(end at)으로 -->
+        SYSTIMESTAMP + NUMTODSINTERVAL(
+        CASE #{a_period_code, jdbcType=VARCHAR}
+        <!-- 고른경매기간(태그)에따라 날짜를설정 -->
+        WHEN 'W1' THEN 7
+        WHEN 'W2' THEN 14
+        WHEN 'W3' THEN 21
+        WHEN 'M1' THEN ADD_MONTHS(TRUNC(SYSDATE), 1) - TRUNC(SYSDATE)
+        END,
+        'DAY'
+        )
         )
     </insert>
 
