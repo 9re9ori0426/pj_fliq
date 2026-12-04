@@ -23,3 +23,21 @@ fileInput.addEventListener('change', function () {
         previewImage.hidden = false;
     }
 })
+// 경매상품인지 일반판매상품인지에따라 유저에게 보여주는 input을 분기에따라 숨길걸 숨기고 보여줄걸 보여주는로직
+const saleFields = document.getElementById("registerSaleFields");
+const auctionFields = document.getElementById("registerAuctionFields");
+
+function syncRegisterFields() {
+    const isAuction =
+        document.querySelector('input[name="productType"]:checked').value === "AUCTION";
+
+    saleFields.hidden = isAuction;
+    auctionFields.hidden = !isAuction;
+    saleFields.querySelectorAll("input").forEach(input => input.disabled = isAuction);
+    auctionFields.querySelectorAll("input, select").forEach(field => field.disabled = !isAuction);
+}
+
+document.querySelectorAll('input[name="productType"]').forEach(radio =>
+    radio.addEventListener("change", syncRegisterFields)
+);
+syncRegisterFields();
