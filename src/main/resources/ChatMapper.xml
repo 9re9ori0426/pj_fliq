@@ -95,7 +95,7 @@
     <!--  메시지id로 메시지 조회  -->
     <select id="findChatMessageByMessageId" parameterType="long" resultType="com.fliq.fliq.chat.ChatMessageDTO">
         SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
-               TO CHAR(cm.cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
+               TO_CHAR(cm.cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
         FROM chat_message cm
         JOIN users u ON u.u_id = cm.cm_sender_id
         WHERE cm.cm_id = #{messageId}

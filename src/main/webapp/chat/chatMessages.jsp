@@ -4,9 +4,8 @@
 <html>
 <head>
     <title> - Chat Messages - </title>
+    <script src="/chat/chatRoom.js" defer></script>
     <link rel="stylesheet" href="chat/chatMessages.css">
-    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
-    <link rel="stylesheet" href="/css/fliq-theme.css">
 </head>
 <body>
 <div class="chat-product">
@@ -36,7 +35,7 @@
 </div>
 
 <c:if test="${empty messages}">
-    <p>아직 메시지가 없습니다.</p>
+    <p class="chat-empty">아직 메시지가 없습니다.</p>
 </c:if>
 
 <ul class="chat-history">
@@ -57,7 +56,7 @@
         </li>
     </c:forEach>
 </ul>
-<form action="chatMessage" method="post">
+<form class="chat-compose" action="chatMessage" method="post">
     <label>메시지</label>
     <input type="text" name="textBody" required>
     <button name="roomId" value="${room.cr_id}">전송</button>

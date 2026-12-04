@@ -52,4 +52,4 @@ values (CHAT_ROOM_SEQ.nextval, 142, 21, 22);
 
 -- CHAT_MESSAGE 테이블 sample data
 insert into CHAT_MESSAGE (cm_id, CM_CHAT_ROOM_ID, CM_SENDER_ID, CM_TEXT_BODY)
-values (CHAT_ROOM_SEQ.nextval, 23, 21, '아직 판매하시나요?');
+values (CHAT_MESSAGE_SEQ.nextval, 23, 21, '아직 판매하시나요?');
