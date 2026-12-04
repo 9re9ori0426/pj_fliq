@@ -1,6 +1,7 @@
 package com.fliq.fliq.chat;
 
 import com.fliq.fliq.signup.SignupDTO;
+import com.google.gson.Gson;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -28,8 +29,6 @@ public class ChatMessageC extends HttpServlet {
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        request.setCharacterEncoding("UTF-8");
-
         // 세션 및 로그인 확인
         HttpSession ss = request.getSession(false);
         SignupDTO user = ss == null ? null : (SignupDTO) ss.getAttribute("user");
@@ -44,11 +43,13 @@ public class ChatMessageC extends HttpServlet {
 
         // 메시지 전송 및 저장
         ChatMessageDAO.saveMessage(request, roomId, user.getU_id(), textBody);
-        // 메시지 insert 0건일 경우 종료
-        if (request.getAttribute("savedMessage") == null) {
-            return;
-        }
-        response.sendRedirect("chatMessage?roomId=" + roomId);
+        // 저장된 메시지
+        ChatMessageDTO savedMessage = (ChatMessageDTO) request.getAttribute("savedMessage");
+
+        // json으로 변환
+        response.setContentType("application/json");
+        request.setCharacterEncoding("UTF-8");
+        new Gson().toJson(savedMessage, response.getWriter());
     }
 
 }

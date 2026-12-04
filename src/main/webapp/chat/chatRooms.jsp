@@ -5,8 +5,6 @@
 <head>
     <title> - Chat Rooms - </title>
     <link rel="stylesheet" href="chat/chatRooms.css">
-    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
-    <link rel="stylesheet" href="/css/fliq-theme.css">
 </head>
 <body>
 <h1>${user.u_nickname}'s Chat Rooms</h1>
