@@ -18,6 +18,6 @@ public class ChatRoomDTO {
     private String p_sale_status;
     private String p_sale_type;
     private String pi_storage;
-    private Long display_price;
+    private Long display_price; // 판매가 or 낙찰가/최고경매가/시작가 중에 가장 큰거
     private String price_label; // 판매가, 현재 경매가, 시작가, 낙찰가
 }

@@ -113,8 +113,10 @@
                         </p>
                         <p id="bidMessage" role="alert"></p>
                     </form>
+                    <%--  로그인 되어있고 내 물건 아니고 구매가능이고 경매가 열려있을 때  --%>
                     <c:if test="${not empty sessionScope.user and sessionScope.user.u_id ne auction.p_users_id
                                   and auction.p_sale_status eq 'AVAILABLE' and auction.a_open eq 'Y'}">
+                        <%--  productId 가지고 채팅방 이동  --%>
                         <form action="chatRoom" method="post">
                             <button class="fliq-button" value="${auction.p_id}" name="productId">채팅하기</button>
                         </form>

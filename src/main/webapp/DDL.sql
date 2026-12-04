@@ -21,6 +21,12 @@ create table category
 );
 create sequence category_seq;
 
+create table category_image
+(
+    ci_category_id number(18, 0) primary key references category (c_id),
+    ci_storage    varchar2(255 char) not null unique
+);
+
 create table product
 (
     p_id          number(18, 0) primary key,

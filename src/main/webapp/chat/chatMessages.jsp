@@ -1,6 +1,13 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<html>
+<head>
+    <title> - Chat Messages - </title>
+    <script src="${pageContext.request.contextPath}/chat/chatRoom.js" defer></script>
+    <link rel="stylesheet" href="chat/chatMessages.css">
+</head>
+<body>
 <div class="chat-product">
     <c:choose>
         <c:when test="${not empty room.pi_storage}">
@@ -50,9 +57,10 @@
     </c:forEach>
 </ul>
 <form class="chat-compose" action="chatMessage" method="post">
+    <input type="hidden" name="roomId" value="${room.cr_id}"/>
     <label>메시지</label>
     <input type="text" name="textBody" required>
-    <button name="roomId" value="${room.cr_id}">전송</button>
+    <button type="submit">전송</button>
 </form>
 
 <%-- 메시지 전송 스크립트는 채팅 폼이 만들어진 뒤에 실행한다. --%>

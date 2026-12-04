@@ -47,15 +47,15 @@ public class ChatRoomC extends HttpServlet {
             return;
         }
 
-        // productId 받기
-        long productId = Long.parseLong(request.getParameter("productId"));
         // 채팅방 없으면 만들고 있으면 거기로 연결
-        ChatRoomDAO.findOrCreateChatRoom(request, productId, user.getU_id());
+        ChatRoomDAO.findOrCreateChatRoom(request, user.getU_id());
 
+        // room 존재 확인
         Long roomId = (Long) request.getAttribute("roomId");
         if (roomId == null) {
             return;
         }
+        // 파라미터로 roomId 넘겨서 메시지창 띄움
         response.sendRedirect("chatMessage?roomId=" + roomId);
     }
 
