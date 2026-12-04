@@ -27,8 +27,10 @@ public class ProductRegisterC extends HttpServlet {
             request.setAttribute("registerSuccess", true);
         }
         ProductRegisterDAO.selectAllCategory(request);
-        request.getRequestDispatcher("/product/product-form.jsp")
-                .forward(request, response);
+        // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+        request.setAttribute("content", "/product/product-form.jsp");
+        request.setAttribute("pageCss", "/css/product-register-form.css");
+        request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -50,8 +52,12 @@ public class ProductRegisterC extends HttpServlet {
         }
 
         // DAO가 담은 오류 메시지를 같은 요청으로 JSP에 전달한다.
-        request.getRequestDispatcher("/product/product-form.jsp")
-                .forward(request, response);
+        // 등록에 실패해 폼을 다시 열 때 카테고리 목록도 조회한다.
+        ProductRegisterDAO.selectAllCategory(request);
+        // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+        request.setAttribute("content", "/product/product-form.jsp");
+        request.setAttribute("pageCss", "/css/product-register-form.css");
+        request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
 
     private SignupDTO getLoginUser(HttpServletRequest request) {

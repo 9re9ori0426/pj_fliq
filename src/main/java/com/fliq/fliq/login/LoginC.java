@@ -13,12 +13,14 @@ import java.io.IOException;
 public class LoginC extends HttpServlet {
     public void doGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
-            // 로그인 체크 로직
+        // 로그인 체크 로직
         if (SignupDAO.loginCheck(request)) {
             response.sendRedirect(request.getContextPath() + "/home");
         } else {
-            request.getRequestDispatcher("/user/login.jsp")
-                    .forward(request, response);
+            // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+            request.setAttribute("content", "/user/login.jsp");
+            request.setAttribute("pageCss", "/css/auth.css");
+            request.getRequestDispatcher("/index.jsp").forward(request, response);
         }
     }
 
@@ -42,8 +44,10 @@ public class LoginC extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/home");
         } else {
             // 실패하면 DAO가 담은 msg와 함께 로그인 폼을 다시 보여줌
-            request.getRequestDispatcher("/user/login.jsp")
-                    .forward(request, response);
+            // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+            request.setAttribute("content", "/user/login.jsp");
+            request.setAttribute("pageCss", "/css/auth.css");
+            request.getRequestDispatcher("/index.jsp").forward(request, response);
         }
     }
 }

@@ -1,16 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>상품 수정 | FLIQ</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=3">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-register-form.css?ui=3">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
-</head>
-<body>
-<main class="register-content product-edit">
+<section class="register-content product-edit">
     <section class="register-card">
         <h1>상품 수정</h1>
 
@@ -44,6 +34,4 @@
             <a class="fliq-button" href="${manageUrl}">취소</a>
         </form>
     </section>
-</main>
-</body>
-</html>
+</section>
