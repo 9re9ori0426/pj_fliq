@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=4">
     <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
+    <%-- 컨트롤러가 지정한 화면 전용 CSS를 공통 CSS 뒤에 불러온다. --%>
+    <c:if test="${not empty requestScope.pageCss}">
+        <link rel="stylesheet" href="<c:url value='${requestScope.pageCss}'/>">
+    </c:if>
 </head>
 <body>
 <div class="fliq-page">
@@ -49,51 +53,8 @@
         </nav>
     </header>
 
-    <main class="fliq-main">
-        <%-- 홈에서만 소개 배너 영역을 그린다. --%>
-        <c:if test="${empty keyword and empty content and not saleOnly and not requestScope.myProducts}">
-            <section class="fliq-hero" aria-labelledby="hero-title">
-                <h1 id="hero-title">사고 · 입찰하고 · 바꾸다</h1>
-                <p>일반판매, 경매, 교환 상품을 둘러보세요.</p>
-            </section>
-        </c:if>
-            <%-- 전체, 일반판매, 경매를 auction과 bid에서는 숨김처리(이버튼이 필요가없음) --%>
-            <c:if test="${empty content or content eq 'auction/auction.jsp'}">
-        <nav class="fliq-filters" aria-label="판매 방식">
-            <a id="filter-all" class="fliq-button" href="home#product-list"
-               aria-current="${empty content and not saleOnly and empty keyword and not requestScope.myProducts}">
-                전체
-            </a>
-            <a id="filter-sale" class="fliq-button fliq-filter-sale" href="sell#product-list"
-               aria-current="${saleOnly eq true}">일반판매</a>
-            <a id="filter-auction" class="fliq-button fliq-filter-auction" href="auction"
-               aria-current="${not empty content}">경매</a>
-        </nav>
-            </c:if>
-            <c:if test="${requestScope.myProducts}">
-                <nav class="fliq-filters" aria-label="내 상품 관리">
-                    <a class="fliq-button" href="<c:url value='/my-products'/>"
-                       aria-current="${not requestScope.purchaseList}">등록 상품</a>
-                    <a class="fliq-button" href="<c:url value='/my-products?tab=purchases'/>"
-                       aria-current="${requestScope.purchaseList}">구매 목록</a>
-                </nav>
-            </c:if>
+    <jsp:include page="/WEB-INF/main-content.jsp" />
 
-            <c:choose>
-                <%-- 내 상품 관리에서 구매 목록 탭을 선택하면 구매 내역을 표시한다. --%>
-                <c:when test="${requestScope.purchaseList}">
-                    <jsp:include page="/views/my-purchase.jsp"/>
-                </c:when>
-
-                <c:when test="${not empty content}">
-                    <jsp:include page="${content}"/>
-                </c:when>
-
-                <c:otherwise>
-                    <jsp:include page="/views/product-feed.jsp"/>
-                </c:otherwise>
-            </c:choose>
-    </main>
     <footer class="fliq-footer">
         <div class="fliq-footer__inner">
             <section class="fliq-footer__brand" aria-label="FLIQ 소개">

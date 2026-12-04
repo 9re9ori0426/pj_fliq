@@ -4,7 +4,7 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="auctionSql">
-<!--  경매페이지 상품들 조회  -->
+    <!--  경매페이지 상품들 조회  -->
     <select id="selectAuctionList"
             resultType="com.fliq.fliq.auction.AuctionDTO">
         <!--   상품의 시작가와 현재 입찰 최고가를 띄워주는 sql문    -->
@@ -21,10 +21,14 @@
         <!--   삭제처리된 상품은 조회되지않도록하기     -->
         AND p.p_sale_status != 'DELETED'
         <!--    p.p_id를 기준으로 내림차순(DESC)정렬    -->
+        <!-- 카테고리를 선택한 경우에만 상품 분류 조건을 붙인다. -->
+        <if test="_parameter != null and _parameter != ''">
+            AND TO_CHAR(p.p_category_id) = #{_parameter}
+        </if>
         ORDER BY p.p_id DESC
     </select>
 
-<!--  상품클릭시 그 상품의 경매 상세페이지를 조회  -->
+    <!--  상품클릭시 그 상품의 경매 상세페이지를 조회  -->
     <select id="selectAuction"
             parameterType="long"
             resultType="com.fliq.fliq.auction.AuctionDTO">
@@ -44,9 +48,9 @@
         a.a_start_price
         ) AS a_current_price, p.p_sale_status,
         CASE
-            WHEN a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp
-            THEN 'Y'
-            ELSE 'N'
+        WHEN a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp
+        THEN 'Y'
+        ELSE 'N'
         END AS a_open
         FROM product p
         <!-- 두 테이블을 조회 (경매테이블이 참조하는 상품번호연결) -->

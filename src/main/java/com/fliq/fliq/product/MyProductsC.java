@@ -35,6 +35,7 @@ public class MyProductsC extends HttpServlet {
             }
             if (orderId <= 0) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
             }
             // 구매자 번호는 로그인 세션에서 가져온다
             OrderDTO order = OrderDAO.findMYPurchaseDetail(orderId, user.getU_id());
@@ -43,10 +44,12 @@ public class MyProductsC extends HttpServlet {
                 return;
             }
             request.setAttribute("order", order);
-            request.getRequestDispatcher("/views/my-purchase-detail.jsp").forward(request, response);
+            // 구매 목록에서 선택한 주문의 상세 본문을 표시한다.
+            request.setAttribute("content", "/views/my-purchase-detail.jsp");
+            request.setAttribute("pageCss", "/css/product-detail.css");
+            request.getRequestDispatcher("/index.jsp").forward(request, response);
+            // 상세 응답을 보낸 뒤 목록과 수정 분기로 넘어가지 않는다.
             return;
-
-
         }
 
         // 수정·삭제 폼에서 보낼 무작위 확인값을 세션에 저장한다.
@@ -86,8 +89,10 @@ public class MyProductsC extends HttpServlet {
         }
 
         request.setAttribute("product", product);
-        request.getRequestDispatcher("/views/product-edit.jsp")
-                .forward(request, response);
+        // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+        request.setAttribute("content", "/views/product-edit.jsp");
+        request.setAttribute("pageCss", "/css/product-register-form.css?ui=3");
+        request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
 
     @Override

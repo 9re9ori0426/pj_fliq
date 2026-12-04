@@ -54,3 +54,12 @@ values (CHAT_ROOM_SEQ.nextval, 142, 21, 22);
 -- CHAT_MESSAGE 테이블 sample data
 insert into CHAT_MESSAGE (cm_id, CM_CHAT_ROOM_ID, CM_SENDER_ID, CM_TEXT_BODY)
 values (CHAT_MESSAGE_SEQ.nextval, 23, 21, '아직 판매하시나요?');
+
+-- product categroy data add
+INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'신발');
+INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'가방/잡화');
+INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'가구/인테리어');
+INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'스포츠/레저');
+INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'도서/음반');
+INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'기타');
+commit;
