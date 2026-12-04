@@ -544,3 +544,38 @@ body {
         color: #6d7d97;
     }
 }
+
+/* 카테고리 메뉴는 화면 너비에 맞춰 다음 줄로 배치한다. */
+.fliq-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 12px;
+    padding: 16px 0;
+}
+
+.fliq-category {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+}
+
+.fliq-category__photo {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: #f3f5f8 center / contain no-repeat;
+}
+
+.fliq-category[aria-current="true"],
+.fliq-category:hover,
+.fliq-category:focus-visible {
+    background: #edf3ff;
+    color: #214ec4;
+}

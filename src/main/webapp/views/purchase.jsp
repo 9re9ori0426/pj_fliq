@@ -1,18 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>구매 확인 | FLIQ</title>
-    <link rel="stylesheet" href="<c:url value='/css/home.css?ui=3'/>">
-    <link rel="stylesheet" href="<c:url value='/css/product-detail.css?ui=3'/>">
-    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
-</head>
-<body>
-<main class="purchase-confirmation">
+
+<section class="purchase-confirmation">
     <c:url var="productUrl" value="/product-detail">
         <c:param name="productId" value="${product.p_id}"/>
     </c:url>
@@ -36,6 +26,4 @@
             <button type="submit" class="fliq-button fliq-button--primary">구매 완료</button>
         </form>
     </section>
-</main>
-</body>
-</html>
+</section>

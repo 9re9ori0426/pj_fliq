@@ -55,7 +55,10 @@ public class ProductPurchaseC extends HttpServlet {
             session.setAttribute("purchaseToken", UUID.randomUUID().toString());
         }
 
-        request.getRequestDispatcher("/views/purchase.jsp").forward(request, response);
+        // 구매 확인 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+        request.setAttribute("content", "/views/purchase.jsp");
+        request.setAttribute("pageCss", "/css/product-detail.css?ui=3");
+        request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
 
     @Override
