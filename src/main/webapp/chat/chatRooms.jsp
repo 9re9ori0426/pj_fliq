@@ -1,6 +1,14 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat Room</title>
+    <link rel="stylesheet" href="chat/chatRooms.css">
+</head>
+<body>
 <h1>${user.u_nickname}'s Chat Rooms</h1>
 <hr>
 
@@ -36,3 +44,4 @@
         </li>
     </c:forEach>
 </ul>
+</body>

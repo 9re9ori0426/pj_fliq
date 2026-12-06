@@ -62,6 +62,4 @@
     <input type="text" name="textBody" required>
     <button type="submit">전송</button>
 </form>
-
-<%-- 메시지 전송 스크립트는 채팅 폼이 만들어진 뒤에 실행한다. --%>
-<script src="${pageContext.request.contextPath}/chat/chatRoom.js" defer></script>
+</body>

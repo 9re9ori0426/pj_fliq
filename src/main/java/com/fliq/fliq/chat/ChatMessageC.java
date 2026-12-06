@@ -26,9 +26,7 @@ public class ChatMessageC extends HttpServlet {
         // 채팅창 화면으로 이동
         ChatRoomDAO.loadChatRoom(request, user.getU_id(), Long.parseLong(request.getParameter("roomId")));
         // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
-        request.setAttribute("content", "/chat/chatMessages.jsp");
-        request.setAttribute("pageCss", "/chat/chatMessages.css");
-        request.getRequestDispatcher("/index.jsp").forward(request, response);
+        request.getRequestDispatcher("chat/chatMessages.jsp").forward(request, response);
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
