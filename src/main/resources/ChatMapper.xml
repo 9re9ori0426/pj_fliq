@@ -107,8 +107,8 @@
         JOIN users u ON u.u_id = cm.cm_sender_id
         WHERE cm.cm_id = #{messageId}
     </select>
-    <!--  user가 채팅방의 seller/buyer인가 체크 (접근 권한)  -->
-    <select id="checkParticipant" parameterType="map" resultType="long">
+    <!--  user가 채팅방의 seller/buyer인가 체크해서 roomId 반환 (접근 권한)  -->
+    <select id="findParticipantRoomId" parameterType="map" resultType="long">
         SELECT cr_id
         FROM chat_room
         WHERE cr_id = #{roomId}

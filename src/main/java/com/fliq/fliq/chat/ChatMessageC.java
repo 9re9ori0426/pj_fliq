@@ -2,6 +2,7 @@ package com.fliq.fliq.chat;
 
 import com.fliq.fliq.signup.SignupDTO;
 import com.google.gson.Gson;
+import com.google.gson.LongSerializationPolicy;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -44,9 +45,20 @@ public class ChatMessageC extends HttpServlet {
         // 저장된 메시지
         ChatMessageDTO savedMessage = (ChatMessageDTO) request.getAttribute("savedMessage");
 
-        // json형식으로 savedMessage 작성
+        if (savedMessage == null) {
+            response.setStatus(HttpServletResponse.SC_CONFLICT);
+            return;
+        }
+        long roomId = Long.parseLong(request.getParameter("roomId"));
+
+        String json = new Gson().newBuilder().setLongSerializationPolicy(LongSerializationPolicy.STRING)
+                .create().toJson(savedMessage);
+
+        ChatSocket.broadcast(roomId, json);
+
         response.setContentType("application/json");
-        new Gson().toJson(savedMessage, response.getWriter());
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(json);
     }
 
 }

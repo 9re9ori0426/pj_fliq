@@ -2,10 +2,63 @@
 const chatForm = document.querySelector(".chat-compose");
 // 기존 메시지들이 들어있는 부분, 새 메시지도 여기에 추가
 const chatHistory = document.querySelector(".chat-history");
+chatHistory.scrollTop = chatHistory.scrollHeight;
 // 입력칸, 비울 때 변수 필요
 const textInput = chatForm.elements.namedItem("textBody");
 // 이 form에서 type이 submit인 button, 요청이 진행 중일 때 버튼 비활성화할 때 씀
 const sendButton = chatForm.querySelector('button[type="submit"]');
+const myUserId = chatHistory.dataset.userId;
+
+const shownMessageIds = new Set(
+    Array.from(chatHistory.querySelectorAll("[data-message-id]"),
+        (item) => item.dataset.messageId)
+);
+
+const socketUrl = new URL(chatHistory.dataset.socketPath, window.location.href);
+socketUrl.protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+const socket = new WebSocket(socketUrl);
+
+function appendMessage(message) {
+    const messageId = String(message.cm_id);
+    if (shownMessageIds.has(messageId)) {
+        return;
+    }
+
+    const mine = String(message.cm_sender_id) === myUserId;
+    const item = document.createElement("li");
+    item.className = mine ? "message-mine" : "message-other";
+    item.dataset.messageId = messageId;
+
+    if (!mine) {
+        const nickname = document.createElement("small");
+        nickname.className = "message-nickname";
+        nickname.textContent = message.sender_nickname;
+        item.append(nickname);
+    }
+
+    const line = document.createElement("div");
+    line.className = "message-line";
+
+    const bubble = document.createElement("span");
+    bubble.className = "message-bubble";
+    bubble.textContent = message.cm_text_body;
+
+    const time = document.createElement("time");
+    time.className = "message-time";
+    time.textContent = message.sent_at;
+
+    line.append(bubble, time);
+    item.append(line);
+    chatHistory.append(item);
+    shownMessageIds.add(messageId);
+
+    document.querySelector(".chat-empty")?.remove();
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+socket.addEventListener("message", (event) => {
+    appendMessage(JSON.parse(event.data));
+})
 
 // 이 폼이 제출될 때 실행할 함수
 // event는 브라우저가 함수에 넘겨주는 제출 이벤트 async가 있으면 함수 안에서 await으로 서버 응답을 기다릴 수 있음
@@ -34,40 +87,9 @@ chatForm.addEventListener("submit", async (event) => {
             return;
         }
 
-        // 응답 본문의 json을 읽어서 js 객체로 바꾸기.
-        // message는 답장 본문에서 꺼낸 메시지 데이터
-        const message = await response.json();
-
-        // 메시지 틀 만들기
-        const chat = document.createElement("li");
-        chat.className = "message-mine";
-
-        const line = document.createElement("div");
-        line.className = "message-line";
-
-        const bubble = document.createElement("span");
-        bubble.className = "message-bubble";
-        // 글자로 채우기
-        bubble.textContent = message.cm_text_body;
-
-        const time = document.createElement("time");
-        time.className = "message-time";
-        // 시간 채워 넣기
-        time.textContent = message.sent_at;
-        // ChatMessageDTO
-
-        // 각 요소를 조립하고 화면에 붙이기
-        line.append(bubble, time);
-        chat.append(line);
-        chatHistory.append(chat);
-
-        // 문구가 있을 때만 chat-empty 클래스 지우기
-        document.querySelector(".chat-empty")?.remove();
+        appendMessage(await response.json());
         // 입력창 비우기
         textInput.value = "";
-        // 대화 목록을 맨 아래로 스크롤 해서 방금 추가한 메시지가 보이게 함.
-        // scrollTop: 현재 스크롤 위치, scrollHeight: 목록 내용 전체의 높이
-        chatHistory.scrollTop = chatHistory.scrollHeight;
     }
     finally {
         // 전송 버튼 다시 활정화 (성공/오류)
