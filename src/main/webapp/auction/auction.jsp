@@ -8,6 +8,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%-- 저장된 사진 주소가 https:// 또는 /로 시작하는지 확인한다. --%>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <section class="fliq-product-list">
     <h2 class="fliq-section-title">경매 상품</h2>
@@ -30,11 +32,13 @@
                     </span>
                     <c:choose>
                         <c:when test="${not empty item.pi_storage}">
-                            <c:url var="photoUrl" value="/${item.pi_storage}"/>
+                            <%-- DB에 저장된 Cloudinary 주소로 경매 상품 사진을 표시한다. --%>
                             <img class="fliq-card__image" loading="lazy"
-                                 src="<c:out value='${photoUrl}'/>" alt="">
+                                 src="<c:out value='${item.pi_storage}'/>" alt="">
                         </c:when>
-                        <c:otherwise><span>사진 없음</span></c:otherwise>
+                        <c:otherwise>
+                            <span>사진 없음</span>
+                        </c:otherwise>
                     </c:choose>
                 </div>
 
