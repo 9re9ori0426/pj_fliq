@@ -34,13 +34,13 @@
             <%-- 카테고리를 선택해도 현재 판매 방식 탭으로 요청을 보낸다. --%>
             <c:choose>
                 <c:when test="${content eq '/auction/auction.jsp'}">
-                    <c:set var="categoryPath" value="/auction" />
+                    <c:set var="categoryPath" value="/auction"/>
                 </c:when>
                 <c:when test="${saleOnly}">
-                    <c:set var="categoryPath" value="/sell" />
+                    <c:set var="categoryPath" value="/sell"/>
                 </c:when>
                 <c:otherwise>
-                    <c:set var="categoryPath" value="/home" />
+                    <c:set var="categoryPath" value="/home"/>
                 </c:otherwise>
             </c:choose>
 
@@ -53,19 +53,24 @@
 
                 <c:forEach var="category" items="${requestScope.categories}">
                     <%-- 주소에서 받은 값과 비교할 수 있게 카테고리 번호를 문자열로 담는다. --%>
-                    <c:set var="categoryNumber"><c:out value="${category.c_id}" /></c:set>
+                    <c:set var="categoryNumber"><c:out value="${category.c_id}"/></c:set>
 
                     <c:url var="categoryUrl" value="${categoryPath}">
-                        <c:param name="categoryId" value="${category.c_id}" />
+                        <c:param name="categoryId" value="${category.c_id}"/>
                     </c:url>
 
                     <a class="fliq-category"
                        href="${categoryUrl}"
                        aria-current="${param.categoryId eq categoryNumber}">
                             <%-- 대표 사진의 파일명은 DB의 카테고리 번호와 맞춘다. --%>
-                        <span class="fliq-category__photo" aria-hidden="true"
-                              style="background-image: url('${pageContext.request.contextPath}/images/category/${category.c_id}.jpg')"></span>
-                        <span><c:out value="${category.c_name}" /></span>
+                        <span class="fliq-category__photo" aria-hidden="true">
+    <%-- 조회한 이미지 주소가 있을 때만 카테고리 사진을 표시한다. --%>
+                <c:if test="${not empty category.ci_storage}">
+            <img src="<c:out value='${category.ci_storage}'/>"
+                 alt="" width="64" height="64" style="object-fit: contain;">
+                </c:if>
+                        </span>
+                        <span><c:out value="${category.c_name}"/></span>
                     </a>
                 </c:forEach>
             </nav>
@@ -84,13 +89,13 @@
     <%-- 요청에 해당하는 JSP를 공통 본문에 불러온다. --%>
     <c:choose>
         <c:when test="${requestScope.purchaseList}">
-            <jsp:include page="/views/my-purchase.jsp" />
+            <jsp:include page="/views/my-purchase.jsp"/>
         </c:when>
         <c:when test="${not empty content}">
-            <jsp:include page="${content}" />
+            <jsp:include page="${content}"/>
         </c:when>
         <c:otherwise>
-            <jsp:include page="/views/product-feed.jsp" />
+            <jsp:include page="/views/product-feed.jsp"/>
         </c:otherwise>
     </c:choose>
 </main>

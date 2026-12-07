@@ -107,8 +107,9 @@
     <!-- 상품 등록 폼에 표시할 카테고리 목록을 가져온다. -->
     <select id="selectAllCategory"
             resultType="com.fliq.fliq.productregister.CategoryDTO">
-        SELECT *
-        FROM category
+        SELECT c.c_id, c.c_name, i.ci_storage
+        FROM category c
+        LEFT JOIN category_image i ON i.ci_category_id = c.c_id
     </select>
 
     <!-- 상품 등록 때 발급받은 상품 번호에 이미지 주소를 연결한다. -->

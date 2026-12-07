@@ -107,6 +107,11 @@ create table auction
 );
 create sequence auction_seq;
 
+ALTER TABLE auction
+    ADD CONSTRAINT fk_auc_win_bid
+        FOREIGN KEY (a_id, a_winning_bid_id)
+            REFERENCES bid (b_auction_id, b_id);
+
 create table bid
 (
     b_id         number(18, 0) primary key,
@@ -190,9 +195,3 @@ create table chat_message
     constraint ck_msg_text_body check ( trim(cm_text_body) is not null and length4(cm_text_body) between 1 and 100)
 );
 create sequence chat_message_seq;
-
-ALTER TABLE auction
-    ADD CONSTRAINT fk_auc_win_bid
-        FOREIGN KEY (a_id, a_winning_bid_id)
-            REFERENCES bid (b_auction_id, b_id);
-
