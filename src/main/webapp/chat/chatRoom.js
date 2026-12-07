@@ -1,4 +1,4 @@
-// 전송 주소와 입력값 읽을 form
+// 제출 이벤트를 등록하고 form 데이터를 읽음
 const chatForm = document.querySelector(".chat-compose");
 // 기존 메시지들이 들어있는 부분, 새 메시지도 여기에 추가
 const chatHistory = document.querySelector(".chat-history");
@@ -7,13 +7,18 @@ chatHistory.scrollTop = chatHistory.scrollHeight;
 const textInput = chatForm.elements.namedItem("textBody");
 // 이 form에서 type이 submit인 button, 요청이 진행 중일 때 버튼 비활성화할 때 씀
 const sendButton = chatForm.querySelector('button[type="submit"]');
+// data-user-id에서 현재 로그인한 회원 번호를 가져옴
 const myUserId = chatHistory.dataset.userId;
 
+// message-mine, message-other에 있는 data-message-id 요소를 모두 찾음
+// 각 li에서 번호만 꺼내 배열로 만듬 -> item
+// 번호들을 Set에 넣음
 const shownMessageIds = new Set(
     Array.from(chatHistory.querySelectorAll("[data-message-id]"),
         (item) => item.dataset.messageId)
 );
 
+// 
 const socketUrl = new URL(chatHistory.dataset.socketPath, window.location.href);
 socketUrl.protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 const socket = new WebSocket(socketUrl);

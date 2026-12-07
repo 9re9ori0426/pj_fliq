@@ -42,20 +42,31 @@ public class ChatMessageC extends HttpServlet {
 
         // 메시지 전송 및 저장
         ChatMessageDAO.saveMessage(request, user.getU_id());
-        // 저장된 메시지
+        // 저장된 메시지 불러오기
         ChatMessageDTO savedMessage = (ChatMessageDTO) request.getAttribute("savedMessage");
 
+        // 메시지 불러오지 못했을 때 예외처리
         if (savedMessage == null) {
             response.setStatus(HttpServletResponse.SC_CONFLICT);
             return;
         }
+        // 방번호 불러오기
         long roomId = Long.parseLong(request.getParameter("roomId"));
 
+        // java 객체를 json으로 변환하는 Gson 객체 만듬
+        // Gson의 변환 설정을 바꿀 수 있는 newBuilder
+        // java의 long과 Long을 string으로 바꾸도록 설정
+        // 그 설정을 적용한 객체 만들기
+        // 저장한 메시지 객체를 json 문자열로 바꿔서 json 변수에 담기
         String json = new Gson().newBuilder().setLongSerializationPolicy(LongSerializationPolicy.STRING)
                 .create().toJson(savedMessage);
 
+        // 방번호에 연결된 브라우저들에게 json 문자열 보냄 -> 각 브라우저에서 WebSocket의 message 이벤트 실행
         ChatSocket.broadcast(roomId, json);
 
+        // HTTP 응답 본문이 json 형식임을 명시
+        // 응답을 인코딩
+        // json 문자열을 fetch()가 기다리고 있는 HTTP 응답 본문에 쓰기 -> JS 에선 await response.json()으로 읽음
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(json);

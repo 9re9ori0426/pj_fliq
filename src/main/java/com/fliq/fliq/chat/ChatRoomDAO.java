@@ -81,13 +81,16 @@ public class ChatRoomDAO {
         }
     }
 
-    //
+    // ChatSocket이 쓰기 쉬운 boolean으로 반환
+    // HttpServletRequest는 HTTP 요청 !=  HandshakeRequest는 WebSocket 요청, 따라서 다른 request 임으로 setAttribute로 넘겨줄 수 없음.
+    // 해당 채팅방의 참여자인지 검증
     public static boolean isParticipant(long roomId, long userId) {
         Map<String, Long> params = new HashMap<>();
         params.put("roomId", roomId);
         params.put("userId", userId);
 
         try (SqlSession ss = MyBatisDB.connect()) {
+            // 참여자인지 확인하고 맞으면 roomId 반환
             Long thisRoomId = ss.selectOne("chatMapper.findParticipantRoomId", params);
             return (thisRoomId != null);
         } catch (Exception e) {
