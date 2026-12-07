@@ -38,11 +38,12 @@
     <p class="chat-empty">아직 메시지가 없습니다.</p>
 </c:if>
 
-<ul class="chat-history">
+<ul class="chat-history" data-user-id="${sessionScope.user.u_id}"
+    data-socket-path="${pageContext.request.contextPath}/ws/chat/${room.cr_id}">
     <c:forEach items="${messages}" var="message">
         <c:set value="${message.cm_sender_id eq sessionScope.user.u_id}" var="mine"/>
 
-        <li class="${mine ? 'message-mine' : 'message-other'}">
+        <li class="${mine ? 'message-mine' : 'message-other'}" data-message-id="${message.cm_id}">
             <c:if test="${not mine}">
                 <small class="message-nickname">${message.sender_nickname}</small>
             </c:if>

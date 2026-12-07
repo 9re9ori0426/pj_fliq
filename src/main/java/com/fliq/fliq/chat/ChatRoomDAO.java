@@ -48,6 +48,7 @@ public class ChatRoomDAO {
         }
     }
 
+    // 이미 같은 제품에 채팅방이 있는지 확인, 있으면 기존 채팅방으로 없으면 새 채팅방 만들어서 연결
     public static void findOrCreateChatRoom(HttpServletRequest request, long buyerId) {
         long productId = Long.parseLong(request.getParameter("productId"));
         Map<String, Long> params = new HashMap<>();
@@ -55,6 +56,7 @@ public class ChatRoomDAO {
         params.put("buyerId", buyerId);
 
         try (SqlSession ss = MyBatisDB.connect()) {
+            // 판매자 아이디 찾기
             Long sellerId = ss.selectOne("chatMapper.findSeller", productId);
 
             // 판매자가 없거나 내 상품일 때
@@ -76,6 +78,21 @@ public class ChatRoomDAO {
         }
         catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    //
+    public static boolean isParticipant(long roomId, long userId) {
+        Map<String, Long> params = new HashMap<>();
+        params.put("roomId", roomId);
+        params.put("userId", userId);
+
+        try (SqlSession ss = MyBatisDB.connect()) {
+            Long thisRoomId = ss.selectOne("chatMapper.findParticipantRoomId", params);
+            return (thisRoomId != null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }

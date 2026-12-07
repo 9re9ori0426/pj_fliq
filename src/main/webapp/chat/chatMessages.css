@@ -105,6 +105,7 @@ body > p {
     margin: 0;
     padding: 18px;
     overflow-y: auto;
+    scrollbar-width: none;
     border: 1px solid var(--chat-line);
     border-radius: 12px;
     background: #fff;
@@ -213,6 +214,7 @@ body > p {
     outline-offset: 2px;
 }
 
+/* 너비가 620 이하일 때 적용 */
 @media (max-width: 620px) {
     html > body {
         gap: 10px;
