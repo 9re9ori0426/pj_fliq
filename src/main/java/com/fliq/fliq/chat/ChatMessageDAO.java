@@ -45,4 +45,19 @@ public class ChatMessageDAO {
             e.printStackTrace();
         }
     }
+
+    public static boolean isParticipant(long roomId, long userId) {
+        Map<String, Long> params = new HashMap<>();
+        params.put("roomId", roomId);
+        params.put("userId", userId);
+
+        try (SqlSession ss = MyBatisDB.connect()) {
+            Long checkRoomId = ss.selectOne("chatMapper.checkParticipant", params);
+            return checkRoomId != null;
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 }
