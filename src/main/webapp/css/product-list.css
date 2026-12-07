@@ -1,14 +1,19 @@
 /* 상품 목록과 카드 */
 .fliq-product-list .fliq-section-title {
-    margin-bottom: 14px;
+    margin: 0 0 16px;
+    line-height: 1.3;
     color: var(--fliq-ink);
     font-size: clamp(22px, 3vw, 28px);
     letter-spacing: -0.035em;
 }
 
 .fliq-product-list .fliq-product-grid {
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .fliq-product-list .fliq-product-grid--feed {
@@ -18,13 +23,15 @@
 .fliq-product-list .fliq-card {
     /* 상세 링크와 관리 메뉴의 위치 기준을 카드로 잡는다. */
     position: relative;
+    display: block;
     min-width: 0;
     padding: 8px;
-    overflow: hidden;
-    border: 1px solid var(--fliq-line);
-    border-radius: 15px;
+    border: 1px solid var(--fliq-panel-line);
+    border-radius: var(--fliq-panel-radius);
     background: #fff;
-    box-shadow: 0 3px 12px rgba(28, 46, 83, 0.05);
+    color: inherit;
+    text-decoration: none;
+    box-shadow: var(--fliq-panel-shadow);
 }
 
 .fliq-product-grid--feed .fliq-card,
@@ -46,11 +53,10 @@
     position: relative;
     display: grid;
     place-items: center;
-    height: auto;
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: 10px;
-    background: var(--fliq-surface);
+    background: #f2f3ef;
     color: var(--fliq-muted);
     font-size: 13px;
 }
@@ -113,10 +119,10 @@
 .product-label {
     display: inline-block;
     padding: 4px 9px;
-    border: 1px solid #cdd9e8;
+    border: 1px solid #d2d9d1;
     border-radius: 7px;
-    background: #eef3f8;
-    color: #344f6a;
+    background: #f1f4ef;
+    color: #405043;
     font-size: 12px;
     font-weight: 700;
     line-height: 1.4;
@@ -126,24 +132,25 @@
 }
 
 .product-label--auction {
-    border-color: #c5d6fb;
-    background: #eaf1ff;
-    color: #234eab;
+    border-color: #c9d7f7;
+    background: #edf2ff;
+    color: #294e9f;
 }
 
 .product-label--trade {
-    border-color: #bedfcb;
-    background: #e9f6ee;
-    color: #216247;
+    border-color: #bddbc8;
+    background: #eaf5ee;
+    color: #245e3d;
 }
 
 .fliq-product-list .fliq-card__title {
     margin: 0 0 6px;
-    color: var(--fliq-ink);
+    color: #232a25;
     font-size: 16px;
-    font-weight: 700;
-    line-height: 1.4;
+    font-weight: 650;
+    line-height: 1.45;
     overflow-wrap: anywhere;
+    word-break: keep-all;
 }
 
 /* 긴 상품명은 최대 두 줄까지 표시한다. */
@@ -167,17 +174,18 @@
 .fliq-product-list .fliq-card__price {
     min-width: 0;
     margin: 0;
-    color: var(--fliq-blue);
+    color: #18241d;
     font-size: 18px;
     font-weight: 800;
     line-height: 1.35;
+    letter-spacing: -0.025em;
     overflow-wrap: anywhere;
 }
 
 .fliq-product-list .fliq-card__status {
     margin-left: auto;
-    color: #536577;
-    font-size: 12px;
+    color: #58645d;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -193,19 +201,51 @@
     text-align: center;
 }
 
-/* JSP에서 현재 탭에 지정한 aria-current 값으로 탭을 강조한다. */
-.fliq-filters a[aria-current="true"] {
-    border-color: var(--fliq-blue);
-    background: var(--fliq-blue-light);
-    color: var(--fliq-blue);
-}
-
 /* 키보드로 선택한 카드를 테두리로 구분한다. */
 .fliq-product-list a.fliq-card:focus-visible,
 .fliq-product-list .fliq-card:focus-within {
     z-index: 3;
     border-color: var(--fliq-blue);
     box-shadow: 0 0 0 2px var(--fliq-blue);
+}
+
+/* 클릭하거나 포커스한 카드의 위쪽에 강조선을 표시한다. */
+.fliq-product-list .fliq-card::before {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 22%;
+    left: 22%;
+    height: 2px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(90deg, #6f94e0, var(--fliq-blue), #6f94e0);
+    opacity: 0;
+    pointer-events: none;
+    content: "";
+}
+
+.fliq-product-list .fliq-card:focus-within::before,
+.fliq-product-list .fliq-card:active::before {
+    opacity: 1;
+}
+
+/* 상품 상세 링크에 키보드 포커스가 있으면 카드 전체에 테두리를 그린다. */
+.fliq-product-list a.fliq-card:focus-visible,
+.fliq-product-list .fliq-card:has(.fliq-card__detail-link:focus-visible) {
+    outline: 2px solid var(--fliq-blue);
+    outline-offset: 3px;
+}
+
+/* 상품 관리 메뉴의 버튼은 카드 이동과 별개로 누르는 상태를 표시한다. */
+.product-menu summary:active,
+.product-menu__items a:active,
+.product-menu__items button:active {
+    background: var(--fliq-blue-light);
+}
+
+/* 펼친 관리 메뉴는 다음 상품 카드 위에서도 클릭할 수 있게 둔다. */
+.fliq-product-list .fliq-card:has(.product-menu[open]) {
+    z-index: 4;
 }
 
 .fliq-card__detail-link {
@@ -337,33 +377,86 @@
     }
 }
 
+/* 마우스를 올리면 테두리, 제목 링크, 가격을 강조한다. */
 @media (hover: hover) and (pointer: fine) {
-    .fliq-product-list .fliq-card:hover {
-        border-color: #aebfe2;
-        box-shadow: 0 9px 22px rgba(23, 36, 58, 0.12);
+    .fliq-product-list .fliq-card:hover:not(:focus-within) {
+        border-color: #a8bce7;
+        box-shadow: 0 14px 28px rgba(28, 54, 102, 0.15);
+    }
+
+    .fliq-card:hover::before {
+        opacity: 1;
     }
 
     .fliq-card:hover .fliq-card__detail-link {
         text-decoration: underline;
-        text-underline-offset: 3px;
+        text-underline-offset: 4px;
+    }
+
+    .fliq-card:hover .fliq-card__price {
+        color: var(--fliq-blue);
+    }
+
+    .fliq-card:hover .product-label--auction {
+        border-color: #a8bdef;
+    }
+
+    .fliq-card:hover .product-label--trade {
+        border-color: #91c4a6;
     }
 }
 
-/* 동작 줄이기를 선택한 환경에서는 카드 이동 효과를 생략한다. */
+/* 기존 스크립트가 화면에 처음 나타난 카드에 클래스를 붙인다. */
 @media (prefers-reduced-motion: no-preference) {
     .fliq-product-list .fliq-card {
-        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    /* 강조선은 가운데부터 짧게 펼쳐지게 한다. */
+    .fliq-product-list .fliq-card::before {
+        transform: scaleX(0.55);
+        transition: transform 210ms ease, opacity 160ms ease;
+    }
+
+    .fliq-product-list .fliq-card:focus-within::before,
+    .fliq-product-list .fliq-card:active::before {
+        transform: scaleX(1);
     }
 
     .fliq-card--enter {
-        animation: fliq-card-enter 320ms ease-out;
+        animation: fliq-card-enter 380ms ease-out both;
     }
 
-    /* 등장과 호버 효과에 서로 다른 이동 속성을 사용한다. */
+    /* 네 장까지 짧은 시차를 주고 다음 줄에서도 같은 간격을 쓴다. */
+    .fliq-card--enter:nth-child(4n + 2) {
+        animation-delay: 35ms;
+    }
+
+    .fliq-card--enter:nth-child(4n + 3) {
+        animation-delay: 70ms;
+    }
+
+    .fliq-card--enter:nth-child(4n) {
+        animation-delay: 105ms;
+    }
+
+    .fliq-product-list .fliq-card__image {
+        transition: transform 300ms ease;
+    }
+
+    .fliq-product-list .auction-hover {
+        transition: opacity 170ms ease;
+    }
+
+    .fliq-product-list .fliq-card__price {
+        transition: color 170ms ease;
+    }
+
+    /* 등장 효과에는 translate, 호버에는 transform을 써서 두 이동을 독립적으로 적용한다. */
     @keyframes fliq-card-enter {
         from {
-            opacity: 0.45;
-            translate: 0 12px;
+            opacity: 0.65;
+            translate: 0 14px;
         }
 
         to {
@@ -374,8 +467,55 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .fliq-product-list .fliq-card:hover {
-        transform: translateY(-3px);
+    /* 상품 관리 메뉴를 펼치는 동안 카드를 제자리에 둔다. */
+    .fliq-product-list .fliq-card:hover:not(:has(.product-menu[open])) {
+        transform: translateY(-6px);
+    }
+
+    .fliq-product-list .fliq-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .fliq-product-list .fliq-card:hover .fliq-card__image {
+        transform: scale(1.075) translateY(-2px);
+    }
+
+    /* 빛 효과는 클릭을 통과시키고 경매 시간 표시 아래에 둔다. */
+    .fliq-product-list .fliq-card__thumbnail::after {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 37%, rgba(255, 255, 255, 0.35) 50%, transparent 63%);
+        opacity: 0;
+        pointer-events: none;
+        content: "";
+    }
+
+    .fliq-product-list .fliq-card:hover .fliq-card__thumbnail::after {
+        animation: fliq-card-light 520ms ease-out;
+    }
+
+    @keyframes fliq-card-light {
+        0% {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+
+        28% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+    }
+}
+
+/* 누르는 순간 카드가 살짝 내려가 클릭에 짧게 반응한다. */
+@media (prefers-reduced-motion: no-preference) {
+    /* 상품 링크를 누른 카드만 살짝 줄이고, 관리 버튼으로 발생한 클릭은 제외한다. */
+    .fliq-product-list .fliq-card:active:not(:has(.product-menu:active, .product-menu[open])) {
+        transform: translateY(-1px) scale(0.985);
     }
 }
 
@@ -394,15 +534,15 @@
 
 .purchase-history__list {
     display: grid;
-    gap: 18px;
+    gap: 16px;
 }
 
 .purchase-row,
 .purchase-history__empty {
-    border: 1px solid var(--fliq-line);
-    border-radius: 16px;
+    border: 1px solid var(--fliq-panel-line);
+    border-radius: var(--fliq-panel-radius);
     background: #fff;
-    box-shadow: var(--fliq-shadow);
+    box-shadow: var(--fliq-panel-shadow);
 }
 
 .purchase-row__header,
@@ -418,9 +558,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px 16px;
-    border-bottom: 1px solid var(--fliq-line);
+    border-bottom: 1px solid var(--fliq-panel-line);
     border-radius: 15px 15px 0 0;
-    background: var(--fliq-surface);
+    background: #f4f6f2;
 }
 
 .purchase-row__header strong {

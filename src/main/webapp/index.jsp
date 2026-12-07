@@ -5,10 +5,9 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FLIQ</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=3">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=4">
-    <%-- 공통 레이아웃을 수정해서 브라우저가 새 CSS를 받도록 버전을 올린다. --%>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css?ui=6">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css?ui=7">
     <%-- 컨트롤러가 지정한 화면 전용 CSS를 공통 CSS 뒤에 불러온다. --%>
     <c:if test="${not empty requestScope.pageCss}">
         <link rel="stylesheet" href="<c:url value='${requestScope.pageCss}'/>">
