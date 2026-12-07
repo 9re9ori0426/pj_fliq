@@ -6,8 +6,6 @@ import org.apache.ibatis.session.SqlSession;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import com.fliq.fliq.signup.SignupDTO;
-import javax.servlet.http.HttpServletRequest;
 
 public class BidDAO {
 
@@ -16,23 +14,20 @@ public class BidDAO {
     private BidDAO() {
     }
 
-    // 입찰하기
-    public long insertBid(HttpServletRequest request) throws IOException {
-        long productId = Long.parseLong(request.getParameter("productId"));
-        long amount = Long.parseLong(request.getParameter("amount"));
-        SignupDTO user = (SignupDTO) request.getSession().getAttribute("user");
-
+    // 매퍼의 상태·시간·금액 검사를 통과한 입찰만 커밋한다.
+    public boolean insertBid(long productId, long bidderId, long amount) throws IOException {
         Map<String, Long> param = new HashMap<>();
         param.put("productId", productId);
-        param.put("bidderId", user.getU_id());
+        param.put("bidderId", bidderId);
         param.put("amount", amount);
 
         try (SqlSession sqlS = MyBatisDB.connect()) {
-            sqlS.insert("bidSql.insertBid", param);
+            if (sqlS.insert("bidSql.insertBid", param) != 1) {
+                return false;
+            }
+
             sqlS.commit();
-        } catch (Exception e) {
-            e.printStackTrace();
+            return true;
         }
-        return productId;
     }
 }

@@ -21,20 +21,45 @@
         WHERE p_id = #{o_product_id}
     </insert>
 
+    <!-- 완료 주문과 낙찰 상품을 구매 목록에 함께 표시한다. -->
     <select id="findMyPurchases" resultType="com.fliq.fliq.product.OrderDTO">
-        SELECT o.o_id,
-        o.o_product_id,
-        p.p_title,
-        o.o_total_amount,
-        i.pi_storage,
-        TO_CHAR(o.o_completed_at AT TIME ZONE 'Asia/Seoul', 'YYYY.MM.DD')
-        AS purchase_date
-        FROM orders o
-        JOIN product p ON p.p_id = o.o_product_id
-        <!-- 사진이 없는 상품의 주문도 목록에 표시한다. -->
-        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
-        WHERE o.o_buyer_id = #{buyerId}
-        ORDER BY o.o_completed_at DESC, o.o_id DESC
+        SELECT history.o_id, history.o_product_id, history.p_title,
+        history.o_total_amount, history.pi_storage, history.entry_type,
+        <!-- 구매일과 낙찰일을 한국 시각으로 표시한다. -->
+        TO_CHAR(history.event_at AT TIME ZONE 'Asia/Seoul', 'YYYY.MM.DD') AS purchase_date
+        FROM (
+            <!-- 로그인한 사용자의 완료 주문을 조회한다. -->
+            SELECT o.o_id, o.o_product_id, p.p_title, o.o_total_amount, i.pi_storage,
+            'ORDER' AS entry_type, o.o_completed_at AS event_at
+            FROM orders o
+            JOIN product p ON p.p_id = o.o_product_id
+            LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+            WHERE o.o_buyer_id = #{buyerId}
+
+            <!-- 구매가 완료되기 전의 낙찰 상품도 목록에 포함한다. -->
+            UNION ALL
+
+            <!-- 낙찰 항목에는 주문 번호가 없고, 저장된 입찰 금액을 낙찰가로 사용한다. -->
+            SELECT CAST(NULL AS NUMBER) AS o_id, a.a_product_id AS o_product_id,
+            p.p_title, b.b_amount AS o_total_amount, i.pi_storage,
+            'WIN' AS entry_type, a.a_closed_at AS event_at
+            FROM auction a
+            JOIN bid b ON b.b_auction_id = a.a_id AND b.b_id = a.a_winning_bid_id
+            JOIN product p ON p.p_id = a.a_product_id
+            LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+            <!-- 로그인한 사용자가 낙찰자로 확정된 경매만 조회한다. -->
+            WHERE a.a_status = 'WON'
+            AND b.b_bidder_id = #{buyerId}
+            <!-- 삭제된 경매 상품은 낙찰 목록에서 제외한다. -->
+            AND p.p_sale_status != 'DELETED'
+            <!-- 같은 구매자의 완료 주문이 있으면 주문 항목만 표시한다. -->
+            AND NOT EXISTS (
+                SELECT 1 FROM orders o
+                WHERE o.o_product_id = a.a_product_id AND o.o_buyer_id = b.b_bidder_id
+            )
+        ) history
+        <!-- 구매 완료 시각과 경매 마감 시각을 기준으로 최신 항목부터 정렬한다. -->
+        ORDER BY history.event_at DESC, history.o_id DESC NULLS LAST, history.o_product_id DESC
     </select>
     <select id="findMyPurchaseDetail" resultType="com.fliq.fliq.product.OrderDTO">
         SELECT o.o_id, o.o_product_id, o.o_total_amount,

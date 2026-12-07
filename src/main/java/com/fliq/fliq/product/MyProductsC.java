@@ -1,5 +1,7 @@
 package com.fliq.fliq.product;
 
+// 관리 화면에서 경매 마감과 삭제를 경매 DAO에 맡긴다.
+import com.fliq.fliq.auction.AuctionDAO;
 import com.fliq.fliq.signup.SignupDTO;
 
 import javax.servlet.ServletException;
@@ -61,6 +63,8 @@ public class MyProductsC extends HttpServlet {
             request.setAttribute("myProducts", true);
 
             // 탭에 따라 로그인 회원의 구매 목록 또는 등록 상품 조회
+            // 등록·구매 목록을 읽기 전에 만료 경매를 마감해 종료 상태와 낙찰 결과를 반영한다.
+            AuctionDAO.ADAO.closeExpiredAuctions();
             if ("purchases".equals(request.getParameter("tab"))) {
                 request.setAttribute("purchaseList", true);
                 request.setAttribute("orders",OrderDAO.findMyPurchase(user.getU_id()));
@@ -116,7 +120,9 @@ public class MyProductsC extends HttpServlet {
         }
 
         String action = request.getParameter("action");
-        boolean delete = "delete".equals(action);
+        // 경매는 삭제만 가능해야되서 수정용 제목·가격 입력 검사를 건너뜀
+        boolean auctionDelete = "deleteAuction".equals(action);
+        boolean delete = auctionDelete || "delete".equals(action);
 
         if (!delete && !"update".equals(action)) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
@@ -153,9 +159,16 @@ public class MyProductsC extends HttpServlet {
             return;
         }
 
-        if (!ProductDetailDAO.LDAO.saveMyProduct(product, delete)) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND,
-                    "관리할 수 있는 상품을 찾지 못했습니다.");
+        // 삭제된상품을 자기자신의 마이페이지에선 보여줄수있게해주는 로직
+        boolean saved = auctionDelete
+                ? AuctionDAO.ADAO.cancelAuction(product.getP_id(), user.getU_id())
+                : ProductDetailDAO.LDAO.saveMyProduct(product, delete);
+        // 경매 삭제에 실패하면 진행 상태와 입찰 건수 조건을 안내한다.
+        if (!saved) {
+            response.sendError(
+                    auctionDelete ? HttpServletResponse.SC_CONFLICT : HttpServletResponse.SC_NOT_FOUND,
+                    auctionDelete ? "진행 중이며 입찰이 없는 내 경매 상품만 삭제할 수 있습니다."
+                            : "관리할 수 있는 상품을 찾지 못했습니다.");
             return;
         }
 

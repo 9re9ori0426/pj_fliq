@@ -11,7 +11,6 @@ import java.io.IOException;
 public class AuctioninfoC extends HttpServlet {
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        AuctionDAO.ADAO.updateAuction(request);
         AuctionDAO.ADAO.selectAuction(request);
         request.setAttribute("content", "/auction/auctiondetail.jsp");
         request.getRequestDispatcher("index.jsp").forward(request, response);

@@ -5,12 +5,32 @@
 
 <mapper namespace="productMapper">
 
+    <!-- 공통 경매 상태와 DB 시각으로 현재 입찰 가능한 경매를 판별한다. -->
+    <sql id="openAuctionNow">
+        <include refid="auctionSql.openAuction"/>
+        AND a.a_start_at &lt;= SYSTIMESTAMP
+        AND a.a_end_at &gt; SYSTIMESTAMP
+    </sql>
+
+    <!-- 공개 목록은 판매 중·예약 중인 일반판매와 진행 중인 경매를 조회한다. -->
+    <sql id="visibleProduct">
+        (p.p_sale_type = 'SALE' AND p.p_sale_status IN ('AVAILABLE', 'RESERVED'))
+        OR (<include refid="openAuctionNow"/>)
+    </sql>
+
+    <!-- 조회 시점에 입찰할 수 있으면 a_open에 Y를 담는다. -->
+    <sql id="auctionOpenFlag">
+        CASE WHEN <include refid="openAuctionNow"/> THEN 'Y' ELSE 'N' END AS a_open
+    </sql>
+
     <!-- 메인의 최근 등록 상품. 일반판매와 경매를 최신순으로 보여준다. -->
     <select id="getAllProducts"
             resultType="com.fliq.fliq.product.ProductSearchDTO">
         <!-- 한국시간기준으로 경매남은시간 띄워주는로직 searchProducts와 getMyProducts에도 있음 -->
         SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage,
-        a.a_start_price,  p.p_sale_status, p.p_trade_ok,
+        <!-- 홈 카드에서 사용할 경매 상태와 입찰 가능 여부를 조회한다. -->
+        a.a_start_price, a.a_status, p.p_sale_status, p.p_trade_ok,
+        <include refid="auctionOpenFlag"/>,
         (SELECT MAX(b.b_amount)
         FROM bid b
         WHERE b.b_auction_id = a.a_id) AS a_highest_bid,
@@ -25,7 +45,8 @@
         <!-- 사진이 없는 상품과 경매 정보가 없는 일반판매 상품도 목록에 포함한다. -->
         LEFT JOIN product_image i ON i.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
-        WHERE p.p_sale_status IN ('AVAILABLE', 'RESERVED')
+        <!-- 홈에는 공개 조건을 충족하는 상품만 표시한다. -->
+        WHERE (<include refid="visibleProduct"/>)
         <!-- 카테고리를 선택한 경우에만 상품 분류 조건을 붙인다. -->
         <if test="_parameter != null and _parameter != ''">
             AND TO_CHAR(p.p_category_id) = #{_parameter}
@@ -67,6 +88,8 @@
         i.pi_storage,
         a.a_status,
         a.a_start_price,
+        <!-- 검색 결과의 경매 카드에 입찰 가능 여부를 전달한다. -->
+        <include refid="auctionOpenFlag"/>,
         (SELECT COUNT(*)
         FROM bid b
         WHERE b.b_auction_id = a.a_id) AS a_bid_count,
@@ -75,7 +98,8 @@
         FROM product p
         LEFT JOIN product_image i ON i.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
-        WHERE p.p_sale_status IN ('AVAILABLE', 'RESERVED')
+        <!-- 검색어에 일치하는 상품에도 공개 조건을 적용한다. -->
+        WHERE (<include refid="visibleProduct"/>)
         AND (p.p_title LIKE #{pattern} OR p.p_description LIKE #{pattern})
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
@@ -186,6 +210,8 @@
         i.pi_storage,
         a.a_status,
         a.a_start_price,
+        <!-- 내 상품의 입찰 가능 표시와 경매 삭제 메뉴에서 사용한다. -->
+        <include refid="auctionOpenFlag"/>,
         (SELECT COUNT(*)
         FROM bid b
         WHERE b.b_auction_id = a.a_id) AS a_bid_count,
@@ -194,8 +220,8 @@
         FROM product p
         LEFT JOIN product_image i ON i.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
+        <!-- 로그인한 판매자의 상품은 삭제 상태까지 포함해 조회한다. -->
         WHERE p.p_users_id = #{sellerId}
-        AND p.p_sale_status != 'DELETED'
         ORDER BY p.p_created_at DESC, p.p_id DESC
     </select>
 
