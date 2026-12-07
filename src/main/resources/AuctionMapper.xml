@@ -4,22 +4,34 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="auctionSql">
+    <!-- 진행 중인 공개 경매의 상품·경매 상태 -->
+    <sql id="openAuction">
+        p.p_sale_type = 'AUCTION'
+        AND p.p_sale_status = 'AVAILABLE'
+        AND a.a_status = 'OPEN'
+    </sql>
+
+    <!-- 현재가와 낙찰자 계산에 사용하는 기간 내 타인 입찰 -->
+    <sql id="validBid">
+        b.b_auction_id = a.a_id
+        AND b.b_created_at &gt;= a.a_start_at
+        AND b.b_created_at &lt; a.a_end_at
+        AND b.b_bidder_id &lt;&gt; p.p_users_id
+    </sql>
+
     <!--  경매페이지 상품들 조회  -->
     <select id="selectAuctionList"
             resultType="com.fliq.fliq.auction.AuctionDTO">
         <!--   상품의 시작가와 현재 입찰 최고가를 띄워주는 sql문    -->
-        SELECT p.p_id, p.p_title, a.a_start_price, i.pi_storage, (SELECT MAX(b.b_amount) FROM bid b
-        WHERE b.b_auction_id = a.a_id) AS a_highest_bid,
+        SELECT p.p_id, p.p_title, a.a_start_price, a.a_status, i.pi_storage, (SELECT MAX(b.b_amount) FROM bid b
+        WHERE <include refid="validBid"/>) AS a_highest_bid,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
         <!-- 두 테이블을 조회 (경매테이블이 참조하는 상품번호연결) -->
         JOIN auction a ON a.a_product_id = p.p_id
         left JOIN product_image i on i.pi_product_id = p.p_id
-        <!--   일반판매상품인지 경매상품인지 확인하는것     -->
-        WHERE p.p_sale_type = 'AUCTION'
-        <!--   삭제처리된 상품은 조회되지않도록하기     -->
-        AND p.p_sale_status != 'DELETED'
+        WHERE <include refid="openAuction"/>
         <!--    p.p_id를 기준으로 내림차순(DESC)정렬    -->
         <!-- 카테고리를 선택한 경우에만 상품 분류 조건을 붙인다. -->
         <if test="_parameter != null and _parameter != ''">
@@ -37,18 +49,19 @@
         'YYYY-MM-DD HH24:MI:SS') AS a_start_at_text,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text,
-        (SELECT COUNT(*) FROM bid b WHERE b.b_auction_id = a.a_id) AS a_bid_count,
+        (SELECT COUNT(*) FROM bid b WHERE <include refid="validBid"/>) AS a_bid_count,
         <!--    NVL은 null대신 쓸값을 지정하기위해서 씀  -->
         NVL(
         <!--   최고입찰가가있으면 그 금액을, 입찰이없으면 시작가를 현재가로 표시해주는로직     -->
         (SELECT MAX(b.b_amount)
         FROM bid b
         <!--   클릭한 상품조회     -->
-        WHERE b.b_auction_id = a.a_id),
+        WHERE <include refid="validBid"/>),
         a.a_start_price
         ) AS a_current_price, p.p_sale_status,
         CASE
-        WHEN a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp
+        WHEN <include refid="openAuction"/>
+        AND a.a_start_at &lt;= SYSTIMESTAMP AND a.a_end_at &gt; SYSTIMESTAMP
         THEN 'Y'
         ELSE 'N'
         END AS a_open
@@ -71,4 +84,92 @@
         WHERE b_auction_id = #{auctionId}
         ORDER BY b_created_at DESC, b_id DESC
     </select>
+
+    <!-- 종료 시각이 지난 미마감 경매를 조회한다. 상품 번호가 있으면 한 건만 확인한다. -->
+    <select id="findExpiredAuctions" parameterType="long"
+            resultType="com.fliq.fliq.auction.AuctionDTO">
+        SELECT a.a_id, p.p_id
+        FROM auction a
+        JOIN product p ON p.p_id = a.a_product_id
+        WHERE <include refid="openAuction"/>
+        AND a.a_end_at &lt;= SYSTIMESTAMP
+        <if test="_parameter != null">
+            AND p.p_id = #{_parameter}
+        </if>
+    </select>
+
+    <!-- 유효 입찰 중 최고 금액을 제출한 입찰의 번호를 조회한다. -->
+    <select id="findWinningBidId" parameterType="long" resultType="long">
+        SELECT b_id
+        FROM (
+            SELECT b.b_id
+            FROM auction a
+            JOIN product p ON p.p_id = a.a_product_id
+            JOIN bid b ON <include refid="validBid"/>
+            WHERE a.a_id = #{auctionId}
+            ORDER BY b.b_amount DESC
+        )
+        WHERE ROWNUM = 1
+    </select>
+
+    <!-- 유효 입찰이 있으면 낙찰, 없으면 무입찰로 마감한다. -->
+    <update id="markAuctionClosed">
+        UPDATE auction a
+        SET a_status = CASE
+                           WHEN #{winningBidId,jdbcType=NUMERIC} IS NULL THEN 'NO_BIDS'
+                           ELSE 'WON'
+                       END,
+            a_winning_bid_id = #{winningBidId,jdbcType=NUMERIC},
+            a_closed_at = SYSTIMESTAMP
+        WHERE a.a_id = #{auctionId}
+        AND a.a_status = 'OPEN'
+        AND a.a_end_at &lt;= SYSTIMESTAMP
+        AND EXISTS (
+            SELECT 1 FROM product p
+            WHERE p.p_id = a.a_product_id
+            AND p.p_sale_type = 'AUCTION'
+            AND p.p_sale_status = 'AVAILABLE'
+        )
+    </update>
+
+    <!-- 마감된 경매에 연결된 상품을 판매 종료로 변경한다. -->
+    <update id="markAuctionProductEnded" parameterType="long">
+        UPDATE product
+        SET p_sale_status = 'ENDED', p_updated_at = SYSTIMESTAMP
+        WHERE p_id = #{productId}
+        AND p_sale_type = 'AUCTION'
+        AND p_sale_status = 'AVAILABLE'
+    </update>
+
+    <!-- 판매자가 삭제를 요청한 진행 중 무입찰 경매만 취소한다. -->
+    <update id="cancelUnbidAuction">
+        UPDATE auction a
+        SET a_status = 'CANCELLED', a_closed_at = SYSTIMESTAMP
+        WHERE a.a_product_id = #{productId}
+        AND a.a_status = 'OPEN'
+        AND a.a_start_at &lt;= SYSTIMESTAMP
+        AND a.a_end_at &gt; SYSTIMESTAMP
+        AND EXISTS (
+            SELECT 1 FROM product p
+            WHERE p.p_id = a.a_product_id
+            AND p.p_users_id = #{sellerId}
+            AND p.p_sale_type = 'AUCTION'
+            AND p.p_sale_status = 'AVAILABLE'
+        )
+        AND NOT EXISTS (
+            SELECT 1 FROM bid b WHERE b.b_auction_id = a.a_id
+        )
+    </update>
+
+    <!-- 상품 행은 보존하고 삭제 상태와 시각을 기록한다. -->
+    <update id="markAuctionProductDeleted">
+        UPDATE product
+        SET p_sale_status = 'DELETED',
+            p_updated_at = SYSTIMESTAMP,
+            p_deleted_at = SYSTIMESTAMP
+        WHERE p_id = #{productId}
+        AND p_users_id = #{sellerId}
+        AND p_sale_type = 'AUCTION'
+        AND p_sale_status = 'AVAILABLE'
+    </update>
 </mapper>

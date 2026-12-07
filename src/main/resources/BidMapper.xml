@@ -4,12 +4,21 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="bidSql">
+    <!-- 입찰 가능 여부와 최소 금액을 실제 저장 시점에 확인한다. -->
     <insert id="insertBid">
-        INSERT INTO bid (b_id, b_auction_id, b_bidder_id, b_amount)
-        SELECT bid_seq.NEXTVAL, a.a_id, #{bidderId}, #{amount}
+        INSERT INTO bid (b_id, b_auction_id, b_bidder_id, b_amount, b_created_at)
+        SELECT bid_seq.NEXTVAL, a.a_id, #{bidderId}, #{amount}, SYSTIMESTAMP
         FROM auction a
         JOIN product p ON p.p_id = a.a_product_id
         WHERE a.a_product_id = #{productId}
-        AND p.p_users_id &lt;&gt; #{bidderId}
+          AND <include refid="auctionSql.openAuction"/>
+          AND a.a_start_at &lt;= SYSTIMESTAMP
+          AND a.a_end_at &gt; SYSTIMESTAMP
+          AND p.p_users_id &lt;&gt; #{bidderId}
+          AND #{amount} BETWEEN NVL((
+              SELECT MAX(b.b_amount)
+              FROM bid b
+              WHERE <include refid="auctionSql.validBid"/>
+          ), a.a_start_price) + 1000 AND 999999999999
     </insert>
 </mapper>

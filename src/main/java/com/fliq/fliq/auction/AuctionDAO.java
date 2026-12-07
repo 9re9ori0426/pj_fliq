@@ -5,7 +5,10 @@ import com.fliq.fliq.bid.BidDTO;
 import org.apache.ibatis.session.SqlSession;
 
 import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AuctionDAO {
 
@@ -18,6 +21,7 @@ public class AuctionDAO {
     public void selectAuctionList(HttpServletRequest request) {
 
         try (SqlSession sqlS = MyBatisDB.connect()) {
+            updateAuction(sqlS, null);
             // 경매 탭에서도 선택한 카테고리 번호를 적용한다.
             String categoryId = request.getParameter("categoryId");
             List<AuctionDTO> auctions =
@@ -45,6 +49,7 @@ public class AuctionDAO {
         }
 
         try (SqlSession sqlS = MyBatisDB.connect()) {
+            updateAuction(sqlS, productId);
             AuctionDTO auction =
                     sqlS.selectOne("auctionSql.selectAuction", productId);
 
@@ -64,7 +69,55 @@ public class AuctionDAO {
         }
     }
 
-    public void updateAuction(HttpServletRequest request) {
+    public void closeExpiredAuctions() throws IOException {
+        try (SqlSession sqlS = MyBatisDB.connect()) {
+            updateAuction(sqlS, null);
+        }
+    }
 
+    // 상품 번호가 없으면 전체, 있으면 해당 상품의 만료 경매만 마감한다.
+    private void updateAuction(SqlSession sqlS, Long productId) {
+        List<AuctionDTO> expiredAuctions = sqlS.selectList("auctionSql.findExpiredAuctions", productId);
+        for (AuctionDTO auction : expiredAuctions) {
+            try {
+                Long winningBidId = sqlS.selectOne("auctionSql.findWinningBidId", auction.getA_id());
+                Map<String, Object> params = new HashMap<>();
+                params.put("auctionId", auction.getA_id());
+                params.put("winningBidId", winningBidId);
+
+                // 경매 결과와 상품 판매 상태를 함께 커밋한다.
+                if (sqlS.update("auctionSql.markAuctionClosed", params) != 1) {
+                    sqlS.rollback();
+                    continue;
+                }
+                if (sqlS.update("auctionSql.markAuctionProductEnded", auction.getP_id()) != 1) {
+                    throw new IllegalStateException("경매 상품을 종료 상태로 변경하지 못했습니다.");
+                }
+                sqlS.commit();
+            } catch (RuntimeException e) {
+                sqlS.rollback();
+                if (productId != null) {
+                    throw e;
+                }
+                e.printStackTrace();
+            }
+        }
+    }
+
+    // 입찰이 없는 경매의 취소와 상품 상태 삭제를 함께 저장한다.
+    public boolean cancelAuction(long productId, long sellerId) throws IOException {
+        Map<String, Long> params = new HashMap<>();
+        params.put("productId", productId);
+        params.put("sellerId", sellerId);
+
+        try (SqlSession sqlS = MyBatisDB.connect()) {
+            if (sqlS.update("auctionSql.cancelUnbidAuction", params) != 1
+                    || sqlS.update("auctionSql.markAuctionProductDeleted", params) != 1) {
+                sqlS.rollback();
+                return false;
+            }
+            sqlS.commit();
+            return true;
+        }
     }
 }

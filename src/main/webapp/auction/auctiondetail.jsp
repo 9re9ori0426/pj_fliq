@@ -53,6 +53,15 @@
                 <div>
                     <div class="auction-badges">
                         <span class="auction-badge">경매</span>
+                        <span class="auction-badge">
+                            <c:choose>
+                                <c:when test="${auction.a_status eq 'WON'}">낙찰</c:when>
+                                <c:when test="${auction.a_status eq 'NO_BIDS'}">입찰 없음</c:when>
+                                <c:when test="${auction.a_status eq 'CANCELLED'}">취소</c:when>
+                                <c:when test="${auction.a_open eq 'Y'}">입찰 가능</c:when>
+                                <c:otherwise>마감</c:otherwise>
+                            </c:choose>
+                        </span>
                         <c:if test="${auction.p_trade_ok eq 'Y'}">
                             <span class="auction-badge auction-badge--trade">교환 허용</span>
                         </c:if>
@@ -70,10 +79,12 @@
                     </p>
 
                     <div class="auction-times">
-                        <span class="auction-end">
-                            종료까지
-                            <span class="auction-time" data-end-at="${auction.a_end_at_text}"></span>
-                        </span>
+                        <c:if test="${auction.a_open eq 'Y'}">
+                            <span class="auction-end">
+                                종료까지
+                                <span class="auction-time" data-end-at="${auction.a_end_at_text}"></span>
+                            </span>
+                        </c:if>
                         <span>
                             종료 <c:out value="${fn:replace(fn:substring(auction.a_end_at_text, 0, 19), 'T', ' ')}"/> KST
                         </span>
@@ -88,31 +99,27 @@
                     <c:set var="isAuctionSeller"
                            value="${not empty sessionScope.user
                                     and auction.p_users_id eq sessionScope.user.u_id}"/>
-                        <%-- 조건추가 open status에서 cancelled랑 trade)closed, won, NO_bids일때도 숨김 반대로 OPEN일때만 보여주게 --%>
+                    <%-- 진행 중인 경매에서만 판매자 외 사용자에게 입찰 폼을 보여준다. --%>
                     <c:set var="showAuctionActions"
-                           value="${auction.a_status eq 'OPEN' and not isAuctionSeller}"/>
-                        <%-- user가 입력한 입찰금액이 최소입찰금액에서 문제없는지를 우선 js에 넘겨서 판단 --%>
-                    <form id="bidForm" method="get" action="<c:url value='/bid'/>">
-                        <input type="hidden" name="productId" value="${auction.p_id}">
-                        <label for="bidAmount">입찰 금액</label>
+                           value="${auction.a_open eq 'Y' and not isAuctionSeller}"/>
+                    <c:if test="${showAuctionActions}">
+                        <form id="bidForm" method="get" action="<c:url value='/bid'/>">
+                            <input type="hidden" name="productId" value="${auction.p_id}">
+                            <label for="bidAmount">입찰 금액</label>
 
-                        <div class="auction-bid-row">
-                            <input id="bidAmount" name="amount" type="text" inputmode="numeric"
-                                   placeholder="금액 입력 (원)" data-min-bid="${auction.minBid}"
-                                   aria-describedby="bidHint bidMessage"
-                                   <%-- 경매 상품 당사자면 금액입력칸도 입력못하게 막아버림 --%>
-                                ${isAuctionSeller ? 'disabled' : ''}>
-                                <%-- 경매 상품 당사자면 버튼이없고 아닐경우엔 버튼이 나오게끔 --%>
-                            <c:if test="${not isAuctionSeller}">
+                            <div class="auction-bid-row">
+                                <input id="bidAmount" name="amount" type="text" inputmode="numeric"
+                                       placeholder="금액 입력 (원)" data-min-bid="${auction.minBid}"
+                                       aria-describedby="bidHint bidMessage">
                                 <button type="submit">입찰 확인</button>
-                            </c:if>
-                        </div>
-                        <p id="bidHint">
-                            최소 <fmt:formatNumber value="${auction.minBid}" pattern="#,##0"/>원
-                            · 1,000원의 배수 제한 없음
-                        </p>
-                        <p id="bidMessage" role="alert"></p>
-                    </form>
+                            </div>
+                            <p id="bidHint">
+                                최소 <fmt:formatNumber value="${auction.minBid}" pattern="#,##0"/>원
+                                · 1,000원의 배수 제한 없음
+                            </p>
+                            <p id="bidMessage" role="alert"></p>
+                        </form>
+                    </c:if>
                     <%--  로그인 되어있고 내 물건 아니고 구매가능이고 경매가 열려있을 때  --%>
                     <c:if test="${not empty sessionScope.user and sessionScope.user.u_id ne auction.p_users_id
                                   and auction.p_sale_status eq 'AVAILABLE' and auction.a_open eq 'Y'}">
@@ -130,6 +137,7 @@
 
             <%-- 원 단위 정수가 아니거나 최소 입찰금액보다 낮으면
                  JS에서 폼 전송을 막고 경고 메시지를 표시하는 로직 --%>
+            <c:if test="${showAuctionActions}">
             <script>
                 const bidForm = document.getElementById("bidForm");
                 const input = document.getElementById("bidAmount");
@@ -157,7 +165,7 @@
                     input.value = String(amount);
                 });
             </script>
-            <script defer src="${pageContext.request.contextPath}/js/auction-countdown.js"></script>
+            </c:if>
         </c:otherwise>
     </c:choose>
 </section>

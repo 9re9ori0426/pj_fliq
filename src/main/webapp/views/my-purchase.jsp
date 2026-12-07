@@ -13,21 +13,36 @@
         <c:otherwise>
             <div class="purchase-history__list">
                 <c:forEach var="order" items="${orders}">
-                    <%-- 클릭한 주문 번호를 기존 주문 상세 조회에 보낸다. --%>
-                    <c:url var="orderUrl" value="/my-products">
-                        <c:param name="tab" value="purchases"/>
-                        <c:param name="orderId" value="${order.o_id}"/>
-                    </c:url>
+                    <%-- 낙찰 항목은 경매 상세로, 완료 주문은 주문 상세로 연결한다. --%>
+                    <c:set var="auctionWin" value="${order.entry_type eq 'WIN'}"/>
+                    <c:choose>
+                        <c:when test="${auctionWin}">
+                            <c:url var="detailUrl" value="/auction-detail">
+                                <c:param name="productId" value="${order.o_product_id}"/>
+                            </c:url>
+                        </c:when>
+                        <c:otherwise>
+                            <c:url var="detailUrl" value="/my-products">
+                                <c:param name="tab" value="purchases"/>
+                                <c:param name="orderId" value="${order.o_id}"/>
+                            </c:url>
+                        </c:otherwise>
+                    </c:choose>
 
                     <article class="purchase-row">
                         <header class="purchase-row__header">
                             <div>
-                                <strong><c:out value="${order.purchase_date}"/> 구매</strong>
-                                <div class="purchase-row__number">
-                                    주문 번호 <c:out value="${order.o_id}"/>
-                                </div>
+                                <%-- 목록에 낙찰일 또는 구매일을 표시한다. --%>
+                                <strong><c:out value="${order.purchase_date}"/> ${auctionWin ? '낙찰' : '구매'}</strong>
+                                <%-- 주문 번호는 완료 주문에만 표시한다. --%>
+                                <c:if test="${not auctionWin}">
+                                    <div class="purchase-row__number">
+                                        주문 번호 <c:out value="${order.o_id}"/>
+                                    </div>
+                                </c:if>
                             </div>
-                            <span class="purchase-row__status">구매 확정</span>
+                            <%-- 거래 단계에 맞춰 낙찰 또는 구매 확정을 표시한다. --%>
+                            <span class="purchase-row__status">${auctionWin ? '낙찰' : '구매 확정'}</span>
                         </header>
 
                         <div class="purchase-row__body">
@@ -59,10 +74,10 @@
                                 </p>
                             </div>
 
-                                <%-- 상품 정보 아래에 주문 상세 링크를 표시한다. --%>
+                            <%-- 연결할 상세 화면에 맞춰 링크 문구를 표시한다. --%>
                             <footer class="purchase-row__footer">
-                                <a class="purchase-row__link" href="${orderUrl}">
-                                    주문 상세 보기 <span aria-hidden="true">›</span>
+                                <a class="purchase-row__link" href="${detailUrl}">
+                                    ${auctionWin ? '경매 상세 보기' : '주문 상세 보기'} <span aria-hidden="true">›</span>
                                 </a>
                             </footer>
                         </div>

@@ -29,7 +29,8 @@
             <a class="fliq-button" href="${detailUrl}">돌아가기</a>
 
             <c:if test="${not empty auction and not empty sessionScope.user
-                          and auction.p_users_id ne sessionScope.user.u_id}">
+                          and auction.p_users_id ne sessionScope.user.u_id
+                          and auction.a_open eq 'Y'}">
                 <form method="post" action="<c:url value='/bid'/>">
                     <input type="hidden" name="productId" value="${auction.p_id}">
                     <input type="hidden" name="amount"
