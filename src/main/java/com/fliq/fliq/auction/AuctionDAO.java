@@ -63,4 +63,8 @@ public class AuctionDAO {
             request.setAttribute("msg", "경매 상세를 불러오지 못했습니다.");
         }
     }
+
+    public void updateAuction(HttpServletRequest request) {
+
+    }
 }
