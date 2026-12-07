@@ -340,3 +340,195 @@ body.fliq-chat {
         background-size: 50% auto;
     }
 }
+/* 메인 배너와 상품 목록에서 사용하던 PC 폭을 공통 기준으로 쓴다. */
+:root {
+    --fliq-layout-width: 1320px;
+    --fliq-layout-gutter: 32px;
+}
+
+/* 페이지 바깥 폭을 열어 헤더와 푸터 배경이 화면 양끝까지 이어지게 한다. */
+.fliq-page {
+    max-width: none;
+}
+
+/* 본문은 기존 폭을 유지하고 화면 가운데에 놓는다. */
+.fliq-main {
+    width: 100%;
+    max-width: var(--fliq-layout-width);
+    margin-inline: auto;
+    padding-inline: var(--fliq-layout-gutter);
+}
+
+/* 넓은 화면에서는 본문 바깥 여백까지 더해 로고와 푸터 글자를 배너에 맞춘다. */
+.fliq-header,
+.fliq-footer__inner,
+.fliq-footer__bottom {
+    padding-inline: max(
+            var(--fliq-layout-gutter),
+            calc((100% - var(--fliq-layout-width)) / 2 + var(--fliq-layout-gutter))
+    );
+}
+
+/* 작은 화면에서는 헤더·본문·푸터의 좌우 여백을 함께 줄인다. */
+@media (max-width: 760px) {
+    :root {
+        --fliq-layout-gutter: 16px;
+    }
+}
+/* 상품 목록, 상세, 주문에서 같은 테두리와 모서리 규격을 쓴다. */
+:root {
+    --fliq-panel-line: #dce1dc;
+    --fliq-panel-radius: 16px;
+    --fliq-panel-shadow: 0 2px 6px rgba(29, 43, 36, 0.04);
+}
+
+/* 1. 헤더와 메인 배너 */
+.fliq-header {
+    background-color: #fff;
+    border-bottom-color: var(--fliq-panel-line);
+}
+
+.fliq-search {
+    border-radius: 12px;
+    background-color: #f5f6f3;
+}
+
+/* 검색창 안에 커서가 들어오면 입력 중인 영역 전체를 표시한다. */
+.fliq-search:focus-within {
+    background-color: #fff;
+    border-color: var(--fliq-blue);
+    box-shadow: 0 0 0 3px var(--fliq-blue-light);
+}
+
+.fliq-hero {
+    border: 1px solid #e0e2d9;
+    border-radius: var(--fliq-panel-radius);
+}
+
+.fliq-hero h1 {
+    line-height: 1.16;
+    letter-spacing: -0.045em;
+    word-break: keep-all;
+}
+
+.fliq-hero p {
+    line-height: 1.6;
+    color: #505b52;
+}
+
+/* 2. 카테고리 */
+.fliq-category {
+    /* 선택 테두리가 생길 자리를 미리 확보해 클릭할 때 크기가 흔들리지 않게 한다. */
+    border: 1px solid transparent;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: keep-all;
+}
+
+.fliq-category__photo {
+    background-color: #f1f3ef;
+    border-radius: 16px;
+}
+
+/* JSP가 현재 선택한 카테고리에 붙이는 값을 사용한다. */
+.fliq-category[aria-current="true"] {
+    border-color: #b6c8ee;
+    background-color: #edf2ff;
+    color: #203f89;
+    font-weight: 700;
+}
+
+/* 3. 상품 카드 */
+.fliq-product-list .fliq-card {
+    border: 1px solid var(--fliq-panel-line);
+    border-radius: var(--fliq-panel-radius);
+    background-color: #fff;
+    box-shadow: var(--fliq-panel-shadow);
+}
+
+.fliq-product-list .fliq-card__thumbnail {
+    border-radius: 10px;
+    background-color: #f2f3ef;
+}
+
+.fliq-product-list .fliq-card__title {
+    color: #232a25;
+    font-weight: 650;
+    line-height: 1.45;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.fliq-product-list .fliq-card__price {
+    color: #18241d;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    /* 가격 숫자의 폭을 일정하게 맞춰 금액을 비교하기 쉽게 한다. */
+    font-variant-numeric: tabular-nums;
+}
+
+.fliq-product-list .fliq-card__status {
+    color: #58645d;
+    font-size: 13px;
+}
+
+/* 4. 상세, 구매 확인, 주문 목록, 상품 등록, 로그인 */
+.fliq-page .sale-detail__summary,
+.fliq-page .sale-detail__description,
+.fliq-page .purchase-confirmation__panel,
+.fliq-page .purchase-row,
+.fliq-page .register-card,
+.fliq-auth .fliq-auth__card {
+    background-color: #fff;
+    border: 1px solid var(--fliq-panel-line);
+    border-radius: var(--fliq-panel-radius);
+    box-shadow: var(--fliq-panel-shadow);
+}
+
+/* 주문마다 번호·상태가 있는 윗줄과 상품 정보 영역을 나눈다. */
+.fliq-page .purchase-row__header {
+    background-color: #f4f6f2;
+    border-bottom: 1px solid var(--fliq-panel-line);
+    border-radius: 15px 15px 0 0;
+}
+
+.fliq-page .purchase-history__list {
+    gap: 16px;
+}
+
+/* 5. 마우스로 가리킬 수 있는 기기에서만 hover를 적용한다. */
+@media (hover: hover) and (pointer: fine) {
+    /* 선택하지 않은 카테고리는 옅은 회색으로 반응한다. */
+    .fliq-category:not([aria-current="true"]):hover {
+        background-color: #f1f3ef;
+        color: var(--fliq-ink);
+    }
+
+    .fliq-product-list .fliq-card:hover {
+        border-color: #b9c6bb;
+        box-shadow: 0 6px 18px rgba(29, 43, 36, 0.08);
+    }
+
+    .fliq-footer__group a:hover {
+        text-underline-offset: 4px;
+    }
+}
+
+/* 움직임 줄이기를 켜지 않은 사용자에게만 짧은 전환을 적용한다. */
+@media (prefers-reduced-motion: no-preference) {
+    .fliq-category,
+    .fliq-search {
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    /* 상품 목록에서 이미 사용하는 등장 효과의 시간만 줄인다. */
+    .fliq-product-list .fliq-card--enter {
+        animation-duration: 220ms;
+    }
+}
+
+/* 푸터처럼 어두운 배경에서도 키보드로 선택한 링크가 잘 보이게 한다. */
+.fliq-footer a:focus-visible {
+    outline: 2px solid #b8ccff;
+    outline-offset: 4px;
+}

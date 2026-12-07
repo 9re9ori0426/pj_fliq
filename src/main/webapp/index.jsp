@@ -7,8 +7,8 @@
     <title>FLIQ</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=3">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=4">
-    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css">
+    <%-- 공통 레이아웃을 수정해서 브라우저가 새 CSS를 받도록 버전을 올린다. --%>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css?ui=6">
     <%-- 컨트롤러가 지정한 화면 전용 CSS를 공통 CSS 뒤에 불러온다. --%>
     <c:if test="${not empty requestScope.pageCss}">
         <link rel="stylesheet" href="<c:url value='${requestScope.pageCss}'/>">
