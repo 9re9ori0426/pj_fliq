@@ -28,7 +28,7 @@ public class ChatRoomC extends HttpServlet {
         // userId로 사용자가 갖고 있는 채팅방들 불러오기
         ChatRoomDAO.findChatRooms(request, user.getU_id());
         // chatRooms.jsp에서 채팅방들 보여줌
-        request.getRequestDispatcher("/chat/chatRooms.jsp").forward(request, response);
+        request.getRequestDispatcher("chat/chatRooms.jsp").forward(request, response);
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {

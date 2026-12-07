@@ -46,10 +46,14 @@ public class ProductRegisterDAO {
             }
 
             long categoryId = Long.parseLong(mr.getParameter("categoryId"));
-            long price = Long.parseLong(mr.getParameter("price"));
-            String productType = mr.getParameter("productType");
-            String tradeOk = mr.getParameter("trade");
+            boolean auction = "AUCTION".equals(mr.getParameter("productType"));
+            String productType = auction ? "AUCTION" : "SALE";
+            String tradeOk = auction ? "N" : mr.getParameter("trade");
 
+            long price = auction ? 0L : Long.parseLong(mr.getParameter("price"));
+            long auctionStartPrice = auction
+                    ? Long.parseLong(mr.getParameter("auctionStartPrice")) : 0L;
+            String auctionPeriodCode = mr.getParameter("auctionPeriodCode");
             if (categoryId <= 0 || price < 0 || price > 9999999999L) {
                 request.setAttribute("error", "카테고리 번호와 판매가 범위를 확인해 주세요.");
                 return false;
@@ -85,8 +89,14 @@ public class ProductRegisterDAO {
             product.setP_description(description);
             product.setP_sale_price(price);
             product.setPi_storage(imagePath);
+            product.setA_start_price(auctionStartPrice); // 경매의 시작가격과
+            product.setA_period_code(auctionPeriodCode); // 경매의 날짜 실어주기
 
             if (ss.insert("productMapper.insertProduct", product) == 1) {
+                // 경매상품일경우 경매로 insert되게해주는 분기
+                if (auction) {
+                    ss.insert("productMapper.insertAuction", product);
+                }
                 // 상품 INSERT의 selectKey가 채운 p_id로 사진 행을 연결한다.
                 if (imagePath != null && ss.insert("productMapper.insertProductImage", product) != 1) {
                     request.setAttribute("error", "대표 이미지 정보를 저장하지 못했습니다.");

@@ -18,8 +18,10 @@ public class AuctionDAO {
     public void selectAuctionList(HttpServletRequest request) {
 
         try (SqlSession sqlS = MyBatisDB.connect()) {
+            // 경매 탭에서도 선택한 카테고리 번호를 적용한다.
+            String categoryId = request.getParameter("categoryId");
             List<AuctionDTO> auctions =
-                    sqlS.selectList("auctionSql.selectAuctionList");
+                    sqlS.selectList("auctionSql.selectAuctionList", categoryId);
 
             request.setAttribute("auctions", auctions);
 

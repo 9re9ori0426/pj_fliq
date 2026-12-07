@@ -18,11 +18,13 @@ public class BidC extends HttpServlet {
         if (SignupDAO.loginCheck(request)) {
             // 입찰화면에서 경매상품상태조회
             AuctionDAO.ADAO.selectAuction(request);
-            request.setAttribute("content", "bid/bid.jsp");
+            request.setAttribute("content", "/bid/bid.jsp");
             request.getRequestDispatcher("/index.jsp").forward(request, response);
         } else {
-            request.getRequestDispatcher("/user/login.jsp")
-                    .forward(request, response);
+            // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+            request.setAttribute("content", "/user/login.jsp");
+            request.setAttribute("pageCss", "/css/auth.css");
+            request.getRequestDispatcher("/index.jsp").forward(request, response);
         }
     }
 

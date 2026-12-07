@@ -1,52 +1,35 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>로그인 | FLIQ</title>
-    <%-- 공통 스타일 다음에 로그인·회원가입 스타일을 불러온다. --%>
-    <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/auth.css">
-    <%-- 페이지별 레이아웃을 읽은 뒤 FLIQ 공통 색상과 버튼 스타일을 적용한다. --%>
-    <link rel="stylesheet" href="/css/fliq-theme.css">
-</head>
-<body class="fliq-auth">
-<div class="fliq-auth__shell">
-    <header class="fliq-auth__header">
-        <a class="fliq-logo" href="home" aria-label="FLIQ 홈">FLIQ</a>
-    </header>
+<div class="fliq-auth">
+    <div class="fliq-auth__shell">
 
-    <main class="fliq-auth__card">
-        <h1 class="fliq-auth__title">로그인</h1>
+        <section class="fliq-auth__card">
+            <h1 class="fliq-auth__title">로그인</h1>
 
 
-        <%-- 로그인 실패 메시지는 같은 요청으로 전달받아 표시한다. --%>
-        <c:if test="${not empty msg}">
-            <p class="fliq-auth__message" role="alert"><c:out value="${msg}"/></p>
-        </c:if>
+            <%-- 로그인 실패 메시지는 같은 요청으로 전달받아 표시한다. --%>
+            <c:if test="${not empty msg}">
+                <p class="fliq-auth__message" role="alert"><c:out value="${msg}"/></p>
+            </c:if>
 
-        <form class="fliq-auth__form" action="login" method="post">
-            <label class="fliq-auth__field">
-                닉네임
-                <input type="text" name="u_nickname" autocomplete="username">
-            </label>
+            <form class="fliq-auth__form" action="login" method="post">
+                <label class="fliq-auth__field">
+                    닉네임
+                    <input type="text" name="u_nickname" autocomplete="username">
+                </label>
 
-            <label class="fliq-auth__field">
-                비밀번호
-                <input type="password" name="u_password" autocomplete="current-password">
-            </label>
+                <label class="fliq-auth__field">
+                    비밀번호
+                    <input type="password" name="u_password" autocomplete="current-password">
+                </label>
 
-            <button type="submit" class="fliq-button fliq-button--primary fliq-auth__submit">로그인</button>
-        </form>
+                <button type="submit" class="fliq-button fliq-button--primary fliq-auth__submit">로그인</button>
+            </form>
 
-        <p class="fliq-auth__footer">
-            아직 계정이 없나요?
-            <a href="sign-up">회원가입</a>
-        </p>
-    </main>
+            <p class="fliq-auth__footer">
+                아직 계정이 없나요?
+                <a href="sign-up">회원가입</a>
+            </p>
+        </section>
+    </div>
 </div>
-</body>
-</html>
-

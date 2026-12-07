@@ -19,6 +19,8 @@ public class ProductRegisterDTO {
     private String p_title;         // 상품명
     private String p_description;   // 상품 설명
     private long p_sale_price;      // 일반판매 가격
+    private long a_start_price; // 경매의 시작가
+    private String a_period_code;   // 경매의 총 기간
     private String p_sale_status;        // 상태
     private Date p_created_at;
     private Date p_update_at;

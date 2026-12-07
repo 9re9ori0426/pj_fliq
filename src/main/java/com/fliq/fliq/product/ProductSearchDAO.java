@@ -18,13 +18,15 @@ public class ProductSearchDAO {
         SqlSession ss = MyBatisDB.connect();
 
         try {
+            // 선택한 분류 번호를 목록 매퍼에 넘긴다.
+            String categoryId = request.getParameter("categoryId");
             List<ProductSearchDTO> products;
 
             // 일반판매 메뉴에서 들어오면 일반판매 상품만 조회한다.
             if (saleOnly) {
-                products = ss.selectList("productMapper.getSaleProducts");
+                products = ss.selectList("productMapper.getSaleProducts", categoryId);
             } else {
-                products = ss.selectList("productMapper.getAllProducts");
+                products = ss.selectList("productMapper.getAllProducts", categoryId);
             }
 
             request.setAttribute("products", products);
@@ -50,7 +52,7 @@ public class ProductSearchDAO {
 
     public void searchProducts(HttpServletRequest request) throws IOException {
         String keyword = request.getParameter("keyword");
-            // 검색어 없이 검색한 경우 빈 목록 전달
+        // 검색어 없이 검색한 경우 빈 목록 전달
         if (keyword == null) {
             keyword = "";
         }

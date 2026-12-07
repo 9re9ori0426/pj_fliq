@@ -1,5 +1,5 @@
 /* 로그인과 회원가입은 홈과 같은 FLIQ 색상과 버튼을 사용한다. */
-body.fliq-auth {
+.fliq-auth {
     min-height: 100vh;
     padding: 48px 20px;
     background: linear-gradient(to bottom, var(--fliq-ink) 0 180px, var(--fliq-surface) 180px);
@@ -98,7 +98,7 @@ body.fliq-auth {
 }
 
 @media (max-width: 480px) {
-    body.fliq-auth {
+    .fliq-auth {
         padding: 28px 16px;
     }
 
@@ -106,4 +106,3 @@ body.fliq-auth {
         padding: 24px 20px;
     }
 }
-

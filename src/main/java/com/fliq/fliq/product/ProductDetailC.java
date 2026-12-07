@@ -39,7 +39,9 @@ public class ProductDetailC extends HttpServlet {
             return;
         }
 
-        request.getRequestDispatcher("/views/product-detail.jsp")
-                .forward(request, response);
+        // 공통 레이아웃에 상품 상세 본문과 전용 CSS 경로를 넘긴다.
+        request.setAttribute("content", "/views/product-detail.jsp");
+        request.setAttribute("pageCss", "/css/product-detail.css?ui=3");
+        request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
 }
