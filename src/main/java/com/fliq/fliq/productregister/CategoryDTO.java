@@ -6,4 +6,5 @@ import lombok.Data;
 public class CategoryDTO {
     private int c_id;
     private String c_name;
+    private String ci_storage;
 }
