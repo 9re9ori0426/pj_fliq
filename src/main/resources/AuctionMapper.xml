@@ -64,4 +64,11 @@
         AND p.p_sale_status != 'DELETED'
     </select>
 
+    <select id="selectBidHistory" resultType="com.fliq.fliq.bid.BidDTO">
+        SELECT b_amount,
+        TO_CHAR(b_created_at AT TIME ZONE '+09:00', 'YYYY-MM-DD HH24:MI:SS') AS b_time
+        FROM bid
+        WHERE b_auction_id = #{auctionId}
+        ORDER BY b_created_at DESC, b_id DESC
+    </select>
 </mapper>
