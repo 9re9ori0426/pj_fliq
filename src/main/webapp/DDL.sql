@@ -149,8 +149,11 @@ create table trade_offer
     to_resolved_at        timestamp(6) with time zone                      null,
     constraint fk_offer_target foreign key (to_target_product_id, to_receiver_id) references product (p_id, p_users_id),
     constraint fk_offer_offered foreign key (to_offered_product_id, to_sender_id) references product (p_id, p_users_id),
+    -- 교환 물품들이 다르고 판매자와 구매자가 다른지 확인
     constraint ck_offer_pair check ( to_target_product_id <> to_offered_product_id and to_sender_id <> to_receiver_id ),
+    -- 교환 요청 status가 가지는 상태들(대기중, 수락됨, 거절됨, 취소됨, 유효x)
     constraint ck_offer_status check ( to_status in ('PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN', 'INVALID') ),
+    -- 'PENDING'이고 닫히지 않거나, 'PENDING'이고 닫혔고 닫힌 시간이 보낸 시간보다 나중
     constraint ck_offer_resolved check ( (to_status = 'PENDING' and to_resolved_at is null) or
                                          (to_status <> 'PENDING' and to_resolved_at is not null and
                                           to_resolved_at >= to_created_at) )
@@ -165,7 +168,9 @@ create table trade_deal
     td_accepted_at          timestamp(6) with time zone default systimestamp  not null,
     td_sender_received_at   timestamp(6) with time zone                       null,
     td_receiver_received_at timestamp(6) with time zone                       null,
+    -- 교환 성립 status들(진행중, 완료)
     constraint ck_deal_status check ( td_status in ('IN_PROGRESS', 'COMPLETED') ),
+    -- (완료됐으면 보낸 사람이 받아들였고 받은 사람이 받아들였음) 또는 (진행중이면 보낸 사람이 안 받았거나 받은 사람이 안 받았거나)
     constraint ck_deal_receipt check (
         (td_status = 'COMPLETED' and td_sender_received_at is not null and td_receiver_received_at is not null) or
         (td_status = 'IN_PROGRESS' and (td_sender_received_at is null or td_receiver_received_at is null)))
@@ -181,6 +186,7 @@ create table chat_room
     cr_created_at timestamp(6) with time zone default systimestamp not null,
     constraint uq_room_list_buyer unique (cr_product_id, cr_buyer_id),
     constraint fk_room_list_seller foreign key (cr_product_id, cr_seller_id) references product (p_id, p_users_id),
+    -- 판매자와 구매자가 다른지 확인
     constraint ck_room_parties check ( cr_buyer_id <> cr_seller_id )
 );
 create sequence chat_room_seq;
@@ -192,6 +198,7 @@ create table chat_message
     cm_sender_id    number(18, 0)                                    not null references users (u_id),
     cm_text_body    varchar2(100 char)                               not null,
     cm_created_at   timestamp(6) with time zone default systimestamp not null,
+    -- 양 끝에 공백 제거 후 null 확인, 100자 이하 검사
     constraint ck_msg_text_body check ( trim(cm_text_body) is not null and length4(cm_text_body) between 1 and 100)
 );
 create sequence chat_message_seq;

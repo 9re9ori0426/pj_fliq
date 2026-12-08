@@ -18,49 +18,71 @@ const shownMessageIds = new Set(
         (item) => item.dataset.messageId)
 );
 
-// 
+// 경로에 현재 페이지의 서버 주소와 포트를 붙임 (경로, 현재 페이지 주소)
 const socketUrl = new URL(chatHistory.dataset.socketPath, window.location.href);
+// 연결에 맞는 프로토콜 선택
 socketUrl.protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+// WebSocket이 실제로 서버에 연결 요청, Tomcat의 ChatSocket 연결을 다루는 브라우저 객체
 const socket = new WebSocket(socketUrl);
+// 파일을 불러올 때 실행, 메시지를 보낼 때마다 새 연결X, 같은 페이지를 보고 있는 동안 열린 연결로 메시지 받음
 
+// json에서 읽은 메시지 객체로 내 메시지와 상대 메시지 그리기
 function appendMessage(message) {
+    // 메시지 번호 비교해서 이미 화면에 있는 메시지인지 확인
     const messageId = String(message.cm_id);
     if (shownMessageIds.has(messageId)) {
         return;
     }
 
+    // 내가 보낸 메시지인지 확인 true/false
     const mine = String(message.cm_sender_id) === myUserId;
+    // 새로운 메시지 담을 <li> 만들기
     const item = document.createElement("li");
+    // 새로운 메시지에도 클래스 이름이랑 dataset 대입
     item.className = mine ? "message-mine" : "message-other";
     item.dataset.messageId = messageId;
 
+    // 상대가 보낸 메시지일 경우
     if (!mine) {
+        // <small>을 만들어서, 클래스 이름 붙이고, 닉네임 넣고, <li>안에 제일 먼저 넣음
         const nickname = document.createElement("small");
         nickname.className = "message-nickname";
         nickname.textContent = message.sender_nickname;
         item.append(nickname);
     }
 
+    // 말풍선과 시간
     const line = document.createElement("div");
     line.className = "message-line";
 
+    // 말풍선
     const bubble = document.createElement("span");
     bubble.className = "message-bubble";
     bubble.textContent = message.cm_text_body;
 
+    // 시간
     const time = document.createElement("time");
     time.className = "message-time";
     time.textContent = message.sent_at;
 
+    // 말풍선과 시간을 한줄에 묶음
     line.append(bubble, time);
+    // <li>에 그 줄을 넣음
     item.append(line);
+    // 채팅 목록 맨 뒤에 뭍임(보여줌)
     chatHistory.append(item);
+    // 방금 보여준 메시지 번호 기록
     shownMessageIds.add(messageId);
 
+    // chat-empty 문구가 있을 때만 지우기
     document.querySelector(".chat-empty")?.remove();
+    // 대화 목록을 맨 아래로 내려서 방금 추가한 메시지가 보이게
     chatHistory.scrollTop = chatHistory.scrollHeight;
 }
 
+// WebSocket 연결로 메시지가 도착하면 실행할 함수
+// event.data : WebSocket으로 서버에서 받은 채팅 메시지의 json 문자열
+// 서버의 sendTest(json)이 도착하면 브라우저가 이 함수 실행, 받은 json 문자열을 event.data로 넘겨줌
 socket.addEventListener("message", (event) => {
     appendMessage(JSON.parse(event.data));
 })
@@ -92,6 +114,7 @@ chatForm.addEventListener("submit", async (event) => {
             return;
         }
 
+        // POST의 응답 본문을 js 객체로 읽음.
         appendMessage(await response.json());
         // 입력창 비우기
         textInput.value = "";
