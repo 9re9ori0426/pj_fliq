@@ -5,7 +5,7 @@
 <html lang="ko">
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>채팅 · FLIQ</title>
+    <title>채팅</title>
     <script src="${pageContext.request.contextPath}/chat/chatRoom.js" defer></script>
     <link rel="stylesheet" href="<c:url value='/chat/chat-ui.css?ui=1'/>">
 </head>
