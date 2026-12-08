@@ -31,11 +31,20 @@
 
                 <label class="fliq-auth__field">
                     비밀번호
-                    <input type="password" name="u_password" autocomplete="new-password">
+                    <input id="signup-password" type="password" name="u_password"
+                           autocomplete="new-password" required>
+                </label>
+                <label class="fliq-auth__field">
+                    비밀번호 확인
+                    <input id="signup-password-confirm" type="password" name="u_password_confirm"
+                           autocomplete="new-password" aria-describedby="signup-password-error" required>
+                    <small id="signup-password-error" class="fliq-auth__field-error"
+                           aria-live="polite"><c:out value="${passwordError}"/></small>
                 </label>
 
                 <button type="submit" class="fliq-button fliq-button--primary fliq-auth__submit">가입하기</button>
             </form>
+
 
             <p class="fliq-auth__footer">
                 이미 계정이 있나요?
@@ -44,3 +53,27 @@
         </section>
     </div>
 </div>
+
+<script>
+    (() => {
+        const password = document.getElementById("signup-password");
+        const confirmation = document.getElementById("signup-password-confirm");
+        const error = document.getElementById("signup-password-error");
+
+        // 비밀번호와 비밀번호확인 입력창이 서로 다를경우
+        function checkPasswords() {
+            const matches = password.value === confirmation.value;
+            error.textContent = confirmation.value && !matches
+                ? "비밀번호가 일치하지 않습니다."
+                : "";
+            return matches;
+        }
+
+        confirmation.form.addEventListener("submit", (event) => {
+            if (!checkPasswords()) {
+                event.preventDefault();
+                confirmation.focus();
+            }
+        });
+    })();
+</script>
