@@ -146,7 +146,10 @@
                             <%-- 시작가가 조회된 경매에 가격과 입찰 정보를 표시한다. --%>
                             <c:when test="${product.p_sale_type eq 'AUCTION' and not empty product.a_start_price}">
                                 <p class="fliq-card__price">
-                                    시작가 <fmt:formatNumber value="${product.a_start_price}" pattern="#,##0"/>원
+                                    ${not empty product.a_highest_bid ? '현재 최고가' : '시작가'}
+                                    <fmt:formatNumber
+                                            value="${not empty product.a_highest_bid ? product.a_highest_bid : product.a_start_price}"
+                                            pattern="#,##0"/>원
                                 </p>
 
                                 <span class="fliq-card__status">

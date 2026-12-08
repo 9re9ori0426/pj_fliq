@@ -21,7 +21,7 @@ public class AuctionDAO {
     public void selectAuctionList(HttpServletRequest request) {
 
         try (SqlSession sqlS = MyBatisDB.connect()) {
-            updateAuction(sqlS, null);
+            updateAuction(sqlS, null, false);
             // 경매 탭에서도 선택한 카테고리 번호를 적용한다.
             String categoryId = request.getParameter("categoryId");
             List<AuctionDTO> auctions =
@@ -49,7 +49,7 @@ public class AuctionDAO {
         }
 
         try (SqlSession sqlS = MyBatisDB.connect()) {
-            updateAuction(sqlS, productId);
+            updateAuction(sqlS, productId, false);
             AuctionDTO auction =
                     sqlS.selectOne("auctionSql.selectAuction", productId);
 
@@ -71,16 +71,22 @@ public class AuctionDAO {
 
     public void closeExpiredAuctions() throws IOException {
         try (SqlSession sqlS = MyBatisDB.connect()) {
-            updateAuction(sqlS, null);
+            updateAuction(sqlS, null, false);
         }
     }
 
-    // 상품 번호가 없으면 전체, 있으면 해당 상품의 만료 경매만 마감한다.
-    private void updateAuction(SqlSession sqlS, Long productId) {
+    // 경매 마감 버튼과 자연 만료가 같은 경매 종료 처리를 사용한다.
+    private boolean updateAuction(SqlSession sqlS, Long productId, boolean requireWinningBid) {
         List<AuctionDTO> expiredAuctions = sqlS.selectList("auctionSql.findExpiredAuctions", productId);
+        boolean closed = false;
         for (AuctionDTO auction : expiredAuctions) {
             try {
                 Long winningBidId = sqlS.selectOne("auctionSql.findWinningBidId", auction.getA_id());
+                // 판매자 조기 마감에는 낙찰할 입찰이 반드시 있어야 한다.
+                if (requireWinningBid && winningBidId == null) {
+                    return false;
+                }
+
                 Map<String, Object> params = new HashMap<>();
                 params.put("auctionId", auction.getA_id());
                 params.put("winningBidId", winningBidId);
@@ -94,6 +100,7 @@ public class AuctionDAO {
                     throw new IllegalStateException("경매 상품을 종료 상태로 변경하지 못했습니다.");
                 }
                 sqlS.commit();
+                closed = true;
             } catch (RuntimeException e) {
                 sqlS.rollback();
                 if (productId != null) {
@@ -101,6 +108,23 @@ public class AuctionDAO {
                 }
                 e.printStackTrace();
             }
+        }
+        return closed;
+    }
+
+    // 경매 마감 버튼으로 종료 시각을 당기고 같은 트랜잭션에서 최고 입찰을 낙찰 처리한다.
+    public boolean closeAuctionEarly(long productId, long sellerId) throws IOException {
+        Map<String, Long> params = new HashMap<>();
+        params.put("productId", productId);
+        params.put("sellerId", sellerId);
+
+        try (SqlSession sqlS = MyBatisDB.connect()) {
+            boolean closed = sqlS.update("auctionSql.shortenAuctionForSeller", params) == 1
+                    && updateAuction(sqlS, productId, true);
+            if (!closed) {
+                sqlS.rollback();
+            }
+            return closed;
         }
     }
 
