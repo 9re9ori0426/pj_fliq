@@ -62,4 +62,15 @@ INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'가구/인테�
 INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'스포츠/레저');
 INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'도서/음반');
 INSERT into category (c_id,c_name) values (category_seq.NEXTVAL,'기타');
-commit;
+
+-- Trade sample data
+insert into PRODUCT (P_ID, P_USERS_ID, P_CATEGORY_ID, P_SALE_TYPE, P_TITLE, P_SALE_PRICE, P_TRADE_OK)
+select PRODUCT_SEQ.nextval, u.u_id, c.c_id,
+       'SALE', 'user1_trade', 1111, 'Y'
+from users u cross join category c
+where u.U_NICKNAME = 'user1' and c.C_NAME = '기타';
+insert into PRODUCT (P_ID, P_USERS_ID, P_CATEGORY_ID, P_SALE_TYPE, P_TITLE, P_SALE_PRICE, P_TRADE_OK)
+select PRODUCT_SEQ.nextval, u.u_id, c.c_id,
+       'SALE', 'user2_trade', 2222, 'Y'
+from users u cross join category c
+where u.U_NICKNAME = 'user2' and c.C_NAME = '기타';

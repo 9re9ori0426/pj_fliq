@@ -18,14 +18,14 @@
     <div class="fliq-product-grid fliq-product-grid--feed">
         <c:forEach var="product" items="${products}">
             <article class="fliq-card">
-                <%-- 내 상품 관리에서 판매 중인 일반 상품의 기존 관리 메뉴를 표시한다. --%>
+                    <%-- 내 상품 관리에서 판매 중인 일반 상품의 기존 관리 메뉴를 표시한다. --%>
                 <c:set var="canManageSale" value="${requestScope.myProducts
                         and product.p_sale_type eq 'SALE' and product.p_sale_status eq 'AVAILABLE'}"/>
-                <%-- 내 경매가 진행 중이고 입찰 기록이 없을 때 삭제 메뉴를 표시한다. --%>
+                    <%-- 내 경매가 진행 중이고 입찰 기록이 없을 때 삭제 메뉴를 표시한다. --%>
                 <c:set var="canDeleteAuction" value="${requestScope.myProducts
                         and product.p_sale_type eq 'AUCTION' and product.a_open eq 'Y'
                         and product.a_bid_count eq 0}"/>
-                <%-- 일반 상품 관리와 경매 삭제가 같은 점 세 개 메뉴를 사용한다. --%>
+                    <%-- 일반 상품 관리와 경매 삭제가 같은 점 세 개 메뉴를 사용한다. --%>
                 <c:if test="${canManageSale or canDeleteAuction}">
                     <c:url var="manageUrl" value="/my-products"/>
 
@@ -33,7 +33,7 @@
                     <details class="product-menu">
                         <summary aria-label="상품 관리 메뉴">⋮</summary>
                         <div class="product-menu__items">
-                            <%-- 상품 수정 링크는 기존 일반판매 상품 관리에 사용한다. --%>
+                                <%-- 상품 수정 링크는 기존 일반판매 상품 관리에 사용한다. --%>
                             <c:if test="${canManageSale}">
                                 <c:url var="editUrl" value="/my-products">
                                     <c:param name="productId" value="${product.p_id}"/>
@@ -45,7 +45,7 @@
                                 <input type="hidden" name="token" value="${sessionScope.productManageToken}">
 
                                     <%-- 확인 창에서 취소하면 삭제 폼을 보내지 않는다. --%>
-                                <%-- 같은 삭제 폼에서 상품 종류에 맞는 삭제 요청을 보낸다. --%>
+                                    <%-- 같은 삭제 폼에서 상품 종류에 맞는 삭제 요청을 보낸다. --%>
                                 <button type="submit" name="action"
                                         value="${canDeleteAuction ? 'deleteAuction' : 'delete'}"
                                         onclick="return confirm('이 상품을 삭제할까요?');">삭제
@@ -56,7 +56,7 @@
                 </c:if>
 
                 <div class="fliq-card__thumbnail">
-                    <%-- 입찰 가능한 경매 카드에 남은 시간을 표시한다. --%>
+                        <%-- 입찰 가능한 경매 카드에 남은 시간을 표시한다. --%>
                     <c:if test="${product.a_open eq 'Y' and not empty product.a_end_at_text}">
                         <span class="auction-hover">
                             남은 시간
@@ -100,13 +100,13 @@
                             </c:when>
                         </c:choose>
 
-                            <%-- 판매자가 교환을 허용한 상품에만 표시한다. --%>
-                        <c:if test="${product.p_trade_ok eq 'Y'}">
+                            <%-- 판매자가 교환을 허용한 일반판매 상품에만 표시한다. --%>
+                        <c:if test="${product.p_sale_type eq 'SALE' and product.p_trade_ok eq 'Y'}">
                             <span class="product-label product-label--trade">교환 허용</span>
                         </c:if>
                     </div>
                     <h3 class="fliq-card__title">
-                        <%-- 삭제 이력에는 상품명을 표시하고, 상세 조회가 가능한 상품은 종류별 화면에 연결한다. --%>
+                            <%-- 삭제 이력에는 상품명을 표시하고, 상세 조회가 가능한 상품은 종류별 화면에 연결한다. --%>
                         <c:choose>
                             <c:when test="${product.p_sale_status eq 'DELETED'}">
                                 <c:out value="${product.p_title}"/>
