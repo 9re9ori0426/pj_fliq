@@ -1,0 +1,376 @@
+/* 채팅 목록과 대화 화면에 같은 FLIQ 색상을 사용한다. */
+.chat-page {
+    --chat-ink: #18263b;
+    --chat-muted: #4b5d74;
+    --chat-line: #dfe5ee;
+    --chat-bg: #f6f7fa;
+    --chat-blue: #254abb;
+    --chat-tint: #eaf0ff;
+    margin: 0;
+    background: var(--chat-bg);
+    color: var(--chat-ink);
+    font: 15px/1.5 "Malgun Gothic", system-ui, sans-serif;
+}
+
+.chat-page *,
+.chat-page *::before,
+.chat-page *::after {
+    box-sizing: border-box;
+}
+
+.chat-shell {
+    width: min(100%, 960px);
+    margin-inline: auto;
+    padding: 20px clamp(12px, 3vw, 28px);
+}
+
+.chat-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-back,
+.chat-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--chat-line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--chat-blue);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.chat-page :focus-visible {
+    outline: 2px solid var(--chat-blue);
+    outline-offset: 3px;
+}
+
+.chat-index {
+    margin: 20px 0 18px;
+}
+
+.chat-index h1 {
+    margin: 0 0 4px;
+    font-size: clamp(25px, 4vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.chat-index p {
+    margin: 0;
+    color: var(--chat-muted);
+    overflow-wrap: anywhere;
+}
+
+.chat-room-list,
+.chat-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chat-room-list {
+    display: grid;
+    gap: 10px;
+}
+
+/* 사진과 상품 정보, 대화 열기 문구를 한 번에 클릭할 수 있게 한다. */
+.chat-room-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--chat-line);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--chat-ink);
+    text-decoration: none;
+}
+
+.chat-thumb,
+.chat-product > img {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: #f1f4f8;
+    object-fit: contain;
+}
+
+.chat-thumb--empty {
+    display: grid;
+    place-items: center;
+    color: var(--chat-muted);
+    font-size: 12px;
+}
+
+.chat-room-card__info {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.chat-room-card__info strong {
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.chat-room-card__price,
+.chat-room-card__status {
+    color: var(--chat-muted);
+    font-size: 13px;
+}
+
+.chat-room-card__open {
+    color: var(--chat-blue);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.chat-list-empty {
+    padding: 26px 16px;
+    border: 1px dashed var(--chat-line);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--chat-muted);
+    text-align: center;
+}
+
+.chat-list-empty p {
+    margin: 0 0 12px;
+}
+
+/* 대화 기록만 스크롤하게 해서 이름과 입력칸을 화면에 둔다. */
+.chat-shell--conversation {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 10px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 350px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.chat-product {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--chat-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.chat-product__info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.chat-product h1 {
+    margin: 0 0 4px;
+    font-size: clamp(16px, 3vw, 21px);
+    line-height: 1.25;
+}
+
+.chat-product p {
+    margin: 0;
+    color: var(--chat-muted);
+    font-size: 13px;
+}
+
+.chat-thread {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--chat-line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.chat-empty {
+    position: absolute;
+    inset: 12px 16px auto;
+    margin: 0;
+    color: var(--chat-muted);
+    text-align: center;
+    pointer-events: none;
+}
+
+.chat-history {
+    flex: 1;
+    min-height: 0;
+    padding: clamp(12px, 3vw, 24px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.chat-history:focus-visible {
+    outline-offset: -3px;
+}
+
+.message-mine,
+.message-other {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.message-mine {
+    align-items: flex-end;
+}
+
+.message-line {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    max-width: min(88%, 650px);
+}
+
+.message-mine .message-line {
+    flex-direction: row-reverse;
+}
+
+.message-bubble {
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 14px 14px 14px 4px;
+    background: #edf1f6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message-mine .message-bubble {
+    border-radius: 14px 14px 4px 14px;
+    background: var(--chat-blue);
+    color: #fff;
+}
+
+.message-nickname,
+.message-time {
+    color: var(--chat-muted);
+    font-size: 12px;
+}
+
+.message-nickname {
+    margin: 0 0 3px 2px;
+    font-weight: 700;
+}
+
+.message-time {
+    flex: 0 1 auto;
+    max-width: 14ch;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+.chat-compose {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--chat-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.chat-compose:focus-within {
+    border-color: #728bd4;
+}
+
+.chat-compose input[name="textBody"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--chat-line);
+    border-radius: 9px;
+    background: var(--chat-bg);
+    color: var(--chat-ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+.chat-compose button {
+    min-width: 68px;
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--chat-blue);
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.chat-compose button:disabled {
+    background: #e3e9f3;
+    color: #4b5d74;
+    cursor: default;
+}
+
+/* 입력칸의 접근성 이름은 유지하고 화면에는 자리표시를 쓴다. */
+.chat-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .chat-back:hover,
+    .chat-link:hover,
+    .chat-room-card:hover {
+        border-color: #9eb0e4;
+        background: var(--chat-tint);
+    }
+
+    .chat-compose button:hover:enabled {
+        background: #1c3994;
+    }
+}
+
+@media (max-width: 480px) {
+    .chat-shell {
+        padding-top: 10px;
+    }
+
+    .chat-product {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    .chat-thumb,
+    .chat-product > img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .chat-room-card {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 6px 10px;
+        padding: 10px;
+    }
+
+    .chat-room-card__open {
+        grid-column: 2;
+    }
+
+    .message-line {
+        max-width: 95%;
+    }
+}

@@ -12,6 +12,10 @@
     <c:if test="${not empty requestScope.pageCss}">
         <link rel="stylesheet" href="<c:url value='${requestScope.pageCss}'/>">
     </c:if>
+    <%-- 소개 배너가 있는 홈 화면에서만 홈 테마를 적용한다. --%>
+    <c:if test="${empty keyword and empty content and not saleOnly and not requestScope.myProducts}">
+        <link rel="stylesheet" href="<c:url value='/css/home-storefront.css?ui=1'/>">
+    </c:if>
 </head>
 <body>
 <div class="fliq-page">

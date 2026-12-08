@@ -1,0 +1,362 @@
+/* FLIQ 경매 상세 */
+.auction-detail {
+    --auction-navy: #142444;
+    --auction-paper: #f3f6fc;
+    max-width: 1320px;
+    margin: 0 auto;
+    background: transparent;
+    color: #172541;
+}
+
+/* 기존 돌아가기 버튼을 페이지 탐색 링크처럼 배치한다. */
+.auction-detail > form {
+    margin: 0 0 18px;
+}
+
+.auction-detail > form button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d8e2f2;
+    border-radius: 10px;
+    background: #fff;
+    color: #33496f;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auction-detail > form button::before {
+    content: "←";
+}
+
+/* 제목과 카테고리가 사진보다 먼저 읽히게 한다. */
+.auction-detail h1 {
+    margin: 0 0 6px;
+    color: #14213b;
+    font-size: clamp(27px, 4vw, 46px);
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+}
+
+.auction-detail > .auction-meta {
+    margin: 0 0 22px;
+    color: #4d6389;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* 기존 공통 패널에서 사진 카드와 입찰 카드가 각각 보이게 한다. */
+.auction-detail .auction-panel {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(16px, 2.8vw, 32px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.auction-detail .auction-panel > div {
+    min-width: 0;
+}
+
+.auction-detail .auction-photo,
+.auction-detail .auction-bid-panel {
+    border: 1px solid #dce5f5;
+    border-radius: 22px;
+}
+
+.auction-detail .auction-photo {
+    padding: 10px;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, #eef4ff, #f9fbff 75%);
+    color: #52668a;
+}
+
+.auction-detail .auction-photo img {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 13px;
+    object-fit: contain;
+}
+
+.auction-detail .auction-panel h3 {
+    margin: 20px 0 6px;
+    color: #14213b;
+    font-size: 17px;
+}
+
+.auction-detail .auction-description {
+    padding: 14px 16px;
+    border: 1px solid #e1e8f3;
+    border-radius: 12px;
+    background: #fff;
+    color: #364966;
+    line-height: 1.65;
+}
+
+/* 짙은 파란색 입찰 카드에 가격과 마감 정보를 묶는다. */
+.auction-detail .auction-bid-panel {
+    position: relative;
+    padding: clamp(18px, 3vw, 32px);
+    border-color: #284677;
+    background: radial-gradient(ellipse at 100% 0%, #315ab1 0%, transparent 58%),
+    linear-gradient(145deg, #1c376a, var(--auction-navy) 66%);
+    color: #fff;
+    box-shadow: 0 18px 42px rgba(20, 36, 68, 0.2);
+}
+
+/* 카드 윗선은 브랜드 색만 보여주고 입력 영역을 가리지 않는다. */
+.auction-detail .auction-bid-panel::before {
+    position: absolute;
+    top: 0;
+    right: 30px;
+    left: 30px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #8fb6ff, transparent);
+    content: "";
+    pointer-events: none;
+}
+
+.auction-detail .auction-badges {
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.auction-detail .auction-badge {
+    min-width: 0;
+    padding: 4px 10px;
+    border: 1px solid rgba(195, 217, 255, 0.38);
+    border-radius: 999px;
+    background: #203c71;
+    color: #ecf3ff;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* 진행 중인 경매에만 녹색 점을 표시한다. */
+.auction-detail .auction-badge--live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-color: #497c79;
+    background: #174952;
+    color: #aef4d7;
+}
+
+.auction-detail .auction-badge--live::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #92edcb;
+    content: "";
+}
+
+.auction-detail .auction-badge--trade {
+    border-color: #799cd1;
+    background: #283c63;
+    color: #ddeaff;
+}
+
+.auction-detail .auction-price {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 7px;
+    color: #fff;
+    line-height: 1.12;
+}
+
+.auction-detail .auction-price__label {
+    color: #cfddf8;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.auction-detail .auction-price__value {
+    font-size: clamp(30px, 4vw, 54px);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.auction-detail .auction-bid-panel .auction-meta,
+.auction-detail .auction-times {
+    color: #d1dff8;
+    font-size: 14px;
+}
+
+.auction-detail .auction-times {
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid #49699c;
+    border-radius: 12px;
+    background: rgba(6, 20, 48, 0.28);
+}
+
+.auction-detail .auction-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    color: #c7dbff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.auction-detail .auction-time {
+    color: #fff;
+    font-size: clamp(18px, 2.3vw, 26px);
+    font-variant-numeric: tabular-nums;
+}
+
+.auction-detail .auction-start-time {
+    margin: 8px 0 0;
+}
+
+.auction-detail #bidForm {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #48628b;
+}
+
+/* 상세 화면의 입찰 폼은 금액 입력과 확인 버튼 두 칸만 쓴다. */
+.auction-detail #bidForm .auction-bid-row {
+    grid-template-columns: minmax(0, 1fr) minmax(116px, auto);
+    gap: 8px;
+}
+
+.auction-detail #bidForm .auction-bid-row input {
+    width: 100%;
+    border-color: #789bd1;
+    border-radius: 10px;
+    background: #fff;
+    color: #14213b;
+}
+
+.auction-detail #bidForm .auction-bid-row button:enabled {
+    padding-inline: 18px;
+    border-radius: 10px;
+    background: #dce9ff;
+    color: #142a64;
+    font-weight: 800;
+}
+
+.auction-detail #bidForm .auction-bid-row button:active:enabled {
+    background: #b9d0fa;
+}
+
+.auction-detail #bidForm input:focus,
+.auction-detail .auction-bid-panel :focus-visible {
+    outline: 2px solid #a9c8ff;
+    outline-offset: 3px;
+}
+
+.auction-detail #bidForm #bidHint {
+    margin-top: 10px;
+    color: #dae7ff;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.auction-detail #bidForm #bidMessage:not(:empty) {
+    padding: 8px 10px;
+    border: 1px solid #c97592;
+    border-radius: 8px;
+    background: #4a2646;
+    color: #ffe1eb;
+}
+
+.auction-detail .auction-bid-panel > form:not(#bidForm) {
+    margin-top: 10px;
+}
+
+.auction-detail .auction-bid-panel .fliq-button {
+    border-color: #6d8ab8;
+    background: transparent;
+    color: #ecf3ff;
+}
+
+.auction-detail .auction-bid-panel .auction-trade-note {
+    max-width: none;
+    margin: 12px 0 0;
+    padding: 9px 10px;
+    background: #273c60;
+    color: #ebf3ff;
+    font-size: 13px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .auction-detail > form button:hover {
+        background: var(--auction-paper);
+    }
+
+    .auction-detail #bidForm .auction-bid-row button:hover:enabled:not(:active) {
+        background: #fff;
+    }
+
+    .auction-detail .auction-bid-panel .fliq-button:hover {
+        background: #263e6a;
+    }
+}
+
+/* 움직임 줄이기가 꺼져 있을 때만 카드 등장과 버튼 이동을 적용한다. */
+@media (prefers-reduced-motion: no-preference) {
+    .auction-detail .auction-bid-panel {
+        animation: fliq-auction-panel-in 260ms ease-out both;
+    }
+
+    .auction-detail #bidForm .auction-bid-row button:enabled {
+        transition: transform 160ms ease, background-color 160ms ease;
+    }
+
+    .auction-detail #bidForm .auction-bid-row button:active:enabled {
+        transform: scale(0.98);
+    }
+
+    @keyframes fliq-auction-panel-in {
+        from {
+            opacity: 0.82;
+            transform: translateY(7px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@media (max-width: 790px) {
+    .auction-detail .auction-panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* 휴대폰에서는 긴 설명보다 가격과 입찰을 먼저 확인할 수 있게 한다. */
+    .auction-detail .auction-panel > div:first-child {
+        display: contents;
+    }
+
+    .auction-detail .auction-photo {
+        border-radius: 16px;
+    }
+
+    .auction-detail .auction-bid-panel {
+        grid-row: 2;
+        border-radius: 16px;
+    }
+
+    .auction-detail .auction-panel h3 {
+        margin: 2px 0 -6px;
+    }
+}
+
+@media (max-width: 390px) {
+    .auction-detail #bidForm .auction-bid-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

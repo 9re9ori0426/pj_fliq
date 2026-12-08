@@ -1,108 +1,204 @@
-/* 로그인과 회원가입은 홈과 같은 FLIQ 색상과 버튼을 사용한다. */
+
 .fliq-auth {
-    min-height: 100vh;
-    padding: 48px 20px;
-    background: linear-gradient(to bottom, var(--fliq-ink) 0 180px, var(--fliq-surface) 180px);
+    --auth-ink: #18263b;
+    --auth-muted: #4b5d74;
+    --auth-blue: #254abb;
+    --auth-line: #dfe5ee;
+    --auth-field: #f7f9fd;
+    padding: clamp(8px, 2vw, 24px) 0 clamp(12px, 4vw, 44px);
+    color: var(--auth-ink);
 }
 
 .fliq-auth__shell {
-    width: 100%;
-    max-width: 440px;
-    margin: 0 auto;
-}
-
-.fliq-auth__header {
-    margin-bottom: 16px;
-}
-
-.fliq-auth__header .fliq-logo { color: #fff; }
-
-.fliq-auth__card {
-    padding: 32px;
-    border: 1px solid var(--fliq-line);
-    border-top: 4px solid var(--fliq-blue);
-    border-radius: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1fr);
+    width: min(100%, 1000px);
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid var(--auth-line);
+    border-radius: 22px;
     background: #fff;
-    box-shadow: 0 12px 32px rgba(17, 22, 34, 0.08);
+    box-shadow: 0 12px 32px rgba(24, 38, 59, 0.07);
+}
+
+/* 메인 배너의 사진을 계정 화면에서도 사용한다. */
+.fliq-auth__intro {
+    display: grid;
+    grid-template-rows: minmax(210px, 1fr) auto;
+    min-width: 0;
+    min-height: 400px;
+    background: #f1f4fc;
+}
+
+.fliq-auth__photo {
+    background: #e9e2d8 url("../images/market-hero.png") 55% center / cover no-repeat;
+}
+
+.fliq-auth__intro-copy {
+    padding: clamp(18px, 3vw, 30px);
+    border-top: 1px solid #e0e6f3;
+}
+
+.fliq-auth__intro-copy strong {
+    display: block;
+    font-size: clamp(19px, 2.4vw, 27px);
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    word-break: keep-all;
+}
+
+.fliq-auth__intro-copy p {
+    margin: 6px 0 0;
+    color: var(--auth-muted);
+    font-size: 14px;
+    word-break: keep-all;
+}
+
+/* 공통 테마의 카드 규칙이 이 폼 위에 다시 적용되지 않게 상세 선택자를 쓴다. */
+.fliq-auth .fliq-auth__card {
+    min-width: 0;
+    align-self: center;
+    padding: clamp(24px, 4vw, 46px);
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
 }
 
 .fliq-auth__title {
-    margin: 0 0 24px;
-    font-size: 30px;
+    margin: 0 0 22px;
+    color: var(--auth-ink);
+    font-size: clamp(27px, 3.5vw, 35px);
+    line-height: 1.18;
     letter-spacing: -0.04em;
-    line-height: 1.3;
 }
 
 .fliq-auth__form {
     display: grid;
-    gap: 16px;
+    gap: 15px;
 }
 
 .fliq-auth__field {
     display: grid;
     gap: 6px;
+    min-width: 0;
+    color: var(--auth-ink);
     font-size: 14px;
     font-weight: 700;
 }
 
-.fliq-auth__field input {
+.fliq-auth .fliq-auth__field input {
     width: 100%;
-    min-height: 46px;
+    min-width: 0;
+    min-height: 49px;
     padding: 10px 12px;
-    border: 1px solid var(--fliq-line);
-    border-radius: 6px;
-    background: #fff;
-    color: var(--fliq-ink);
+    border: 1px solid #a2afc2;
+    border-radius: 9px;
+    background: var(--auth-field);
+    color: var(--auth-ink);
     font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.fliq-auth__field input::placeholder {
+    color: #576a82;
+    opacity: 1;
+}
+
+.fliq-auth .fliq-auth__field input:focus {
+    border-color: var(--auth-blue);
+    outline: 2px solid var(--auth-blue);
+    outline-offset: 1px;
+    background: #fff;
+}
+
+.fliq-auth__hint {
+    color: var(--auth-muted);
+    font-size: 13px;
     font-weight: 400;
 }
 
-.fliq-auth__field input:focus {
-    border-color: var(--fliq-blue);
-}
-
-.fliq-auth__submit {
+.fliq-auth .fliq-auth__submit {
     width: 100%;
-    margin-top: 4px;
+    min-height: 50px;
+    margin-top: 3px;
+    border-color: var(--auth-blue);
+    border-radius: 9px;
+    background: var(--auth-blue);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
 }
 
+.fliq-auth .fliq-auth__submit:hover,
+.fliq-auth .fliq-auth__submit:active {
+    border-color: #1b398f;
+    background: #1b398f;
+    color: #fff;
+}
+
+/* 서버가 전달한 오류 내용은 입력폼 바로 위에 표시한다. */
 .fliq-auth__message {
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     padding: 10px 12px;
-    border-left: 3px solid var(--fliq-blue);
-    border-radius: 6px;
-    background: var(--fliq-blue-light);
-    color: var(--fliq-ink);
+    border: 1px solid #eac3cb;
+    border-left: 3px solid #aa3048;
+    border-radius: 8px;
+    background: #fff1f3;
+    color: #851f35;
     font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .fliq-auth__footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 6px 10px;
-    margin: 24px 0 0;
-    color: var(--fliq-muted);
+    gap: 2px 8px;
+    margin: 17px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--auth-line);
+    color: var(--auth-muted);
     font-size: 14px;
 }
 
 .fliq-auth__footer a {
-    color: var(--fliq-blue);
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 5px;
+    border-radius: 6px;
+    color: var(--auth-blue);
+    font-weight: 800;
     text-underline-offset: 3px;
 }
 
-.fliq-auth :focus-visible {
-    outline: 2px solid var(--fliq-blue);
+.fliq-auth__footer a:hover {
+    background: #edf2ff;
+}
+
+.fliq-auth a:focus-visible,
+.fliq-auth button:focus-visible {
+    outline: 2px solid var(--auth-blue);
     outline-offset: 3px;
 }
 
-@media (max-width: 480px) {
-    .fliq-auth {
-        padding: 28px 16px;
+/* 화면이 좁을 때는 입력폼이 첫 화면에 들어오도록 소개 사진을 접는다. */
+@media (max-width: 760px) {
+    .fliq-auth__shell {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 470px;
+        border-radius: 16px;
     }
 
-    .fliq-auth__card {
-        padding: 24px 20px;
+    .fliq-auth__intro {
+        display: none;
+    }
+
+    .fliq-auth .fliq-auth__card {
+        padding: clamp(16px, 5vw, 26px);
     }
 }

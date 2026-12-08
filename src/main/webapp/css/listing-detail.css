@@ -1,0 +1,240 @@
+listing-detail.css
+
+    /* 일반판매와 경매 상세에서 사진과 거래 정보의 간격을 맞춘다. */
+.sale-detail--listing,
+.auction-detail {
+    --detail-line: #e1e6ef;
+    --detail-ink: #17253b;
+    --detail-muted: #4b5d73;
+    --detail-blue: #254abb;
+    --detail-tint: #eef3fd;
+    max-width: 1190px;
+    margin-inline: auto;
+    padding: 0 0 48px;
+    background: transparent;
+    color: var(--detail-ink);
+}
+
+.sale-detail--listing .sale-detail__layout,
+.auction-detail .auction-panel {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(18px, 3vw, 38px);
+    align-items: start;
+}
+
+.auction-detail .auction-panel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.sale-detail--listing .sale-detail__photo,
+.auction-detail .auction-photo {
+    position: relative;
+    aspect-ratio: 1.12 / 1;
+    border: 1px solid var(--detail-line);
+    border-radius: 18px;
+    background: #f4f6f8;
+    box-shadow: none;
+}
+
+/* 세로 사진과 가로 사진 모두 끝까지 보이게 한다. */
+.sale-detail--listing .sale-detail__photo img,
+.auction-detail .auction-photo img {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    object-fit: contain;
+}
+
+.sale-detail--listing .sale-detail__summary,
+.auction-detail .auction-bid-panel {
+    min-width: 0;
+    padding: clamp(18px, 3vw, 30px);
+    border: 1px solid var(--detail-line);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--detail-ink);
+    box-shadow: 0 6px 18px rgba(23, 37, 59, 0.05);
+}
+
+.auction-detail > form {
+    margin: 0 0 14px;
+}
+
+.auction-detail > form button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--detail-line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--detail-ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.sale-detail--listing .sale-detail__summary h1,
+.auction-detail h1 {
+    margin: 0 0 8px;
+    color: var(--detail-ink);
+    font-size: clamp(24px, 3vw, 36px);
+    line-height: 1.25;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.auction-detail .auction-price {
+    display: grid;
+    gap: 4px;
+    margin: 14px 0 6px;
+    color: var(--detail-ink);
+}
+
+.auction-detail .auction-price__label {
+    color: var(--detail-muted);
+    font-size: 14px;
+}
+
+.sale-detail--listing .sale-detail__price,
+.auction-detail .auction-price__value {
+    color: var(--detail-ink);
+    font-size: clamp(28px, 3.6vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+}
+
+.sale-detail--listing .sale-detail__meta {
+    margin-bottom: 0;
+    padding: 12px 0;
+    border-bottom: 0;
+}
+
+.auction-detail .auction-meta {
+    margin-bottom: 12px;
+    color: var(--detail-muted);
+    font-size: 14px;
+}
+
+.auction-detail .auction-badges {
+    gap: 6px;
+}
+
+.auction-detail .auction-badge {
+    min-width: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+.auction-detail .auction-badge--live {
+    background: #e6f6ed;
+    color: #176340;
+}
+
+.auction-detail .auction-times {
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--detail-tint);
+    color: var(--detail-muted);
+    font-size: 13px;
+}
+
+.auction-detail .auction-end {
+    color: var(--detail-blue);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.auction-detail .auction-start-time {
+    margin: 7px 0 0;
+}
+
+/* 설명을 기본으로 펼쳐 두고 판매자가 입력한 문단을 살린다. */
+.sale-detail--listing .listing-details__text,
+.auction-detail .listing-details__text {
+    margin: 16px 0;
+    padding: 14px 0 4px;
+    border: 0;
+    border-top: 1px solid var(--detail-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.sale-detail--listing .listing-details__text h2,
+.auction-detail .listing-details__text h2 {
+    margin: 0 0 6px;
+    color: var(--detail-ink);
+    font-size: 17px;
+}
+
+.sale-detail--listing .listing-details__text p,
+.auction-detail .listing-details__text p {
+    margin: 0;
+    color: var(--detail-muted);
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 입찰 입력과 확인 버튼은 두 칸으로 배치한다. */
+.auction-detail #bidForm .auction-bid-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+}
+
+.auction-detail #bidForm .auction-bid-row input {
+    width: 100%;
+    border: 1px solid #8b9eb8;
+}
+
+.auction-detail #bidForm .auction-bid-row button:enabled {
+    padding-inline: 16px;
+    border-radius: 10px;
+    background: var(--detail-blue);
+    color: #fff;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.auction-detail #bidForm #bidHint {
+    color: var(--detail-muted);
+    font-size: 13px;
+}
+
+.auction-detail .auction-bid-panel > form:not(#bidForm) {
+    margin-top: 12px;
+}
+
+.sale-detail--listing .sale-detail__buy:hover,
+.auction-detail #bidForm .auction-bid-row button:hover:enabled {
+    background: #1c3994;
+    color: #fff;
+}
+
+@media (max-width: 760px) {
+    .sale-detail--listing .sale-detail__layout,
+    .auction-detail .auction-panel {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .sale-detail--listing .sale-detail__photo,
+    .auction-detail .auction-photo {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+@media (max-width: 380px) {
+    .auction-detail #bidForm .auction-bid-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
