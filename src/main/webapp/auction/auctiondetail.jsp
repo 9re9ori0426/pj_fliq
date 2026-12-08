@@ -4,6 +4,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/auction.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/listing-detail.css?ui=1">
 
 <section class="auction-detail">
     <c:choose>
@@ -42,18 +43,14 @@
                             <c:otherwise><span>대표 이미지 없음</span></c:otherwise>
                         </c:choose>
                     </div>
-
-                    <h3>상품 설명</h3>
-                    <p class="auction-description">
-                        <c:out value="${auction.p_description}"/>
-                    </p>
                 </div>
 
                     <%-- 오른쪽에 경매 정보와 입찰 폼을 배치 --%>
-                <div>
+                <div class="auction-bid-panel">
                     <div class="auction-badges">
                         <span class="auction-badge">경매</span>
-                        <span class="auction-badge">
+                            <%-- 입찰 가능 상태에만 진행 중 표시를 붙인다. --%>
+                        <span class="auction-badge ${auction.a_open eq 'Y' ? 'auction-badge--live' : ''}">
                             <c:choose>
                                 <c:when test="${auction.a_status eq 'WON'}">낙찰</c:when>
                                 <c:when test="${auction.a_status eq 'NO_BIDS'}">입찰 없음</c:when>
@@ -68,9 +65,13 @@
                     </div>
 
                     <p class="auction-price">
-                            <%-- 입찰이 0일경우 입찰이없으니 현재가를 표시해주고 아닐시 최고입찰가를 표시해주는로직 --%>
-                            ${auction.a_bid_count gt 0 ? '현재 최고가' : '현재가'}
-                        <fmt:formatNumber value="${auction.a_current_price}" pattern="#,##0"/>원
+                            <%-- 현재가 설명과 금액을 각각 표시한다. --%>
+                        <span class="auction-price__label">
+                                ${auction.a_bid_count gt 0 ? '현재 최고가' : '현재가'}
+                        </span>
+                        <strong class="auction-price__value">
+                            <fmt:formatNumber value="${auction.a_current_price}" pattern="#,##0"/>원
+                        </strong>
                     </p>
 
                     <p class="auction-meta">
@@ -95,11 +96,23 @@
                         시작 시각 <c:out value="${auction.a_start_at_text}"/> KST
                     </p>
 
+                    <section class="listing-details__text" aria-labelledby="auction-description-title">
+                        <h2 id="auction-description-title">상품 설명</h2>
+                        <c:choose>
+                            <c:when test="${not empty auction.p_description}">
+                                <p class="auction-description"><c:out value="${auction.p_description}"/></p>
+                            </c:when>
+                            <c:otherwise>
+                                <p>등록된 설명이 없습니다.</p>
+                            </c:otherwise>
+                        </c:choose>
+                    </section>
+
                         <%-- 로그인한 회원이 이 경매를 올린 사람인지 확인 --%>
                     <c:set var="isAuctionSeller"
                            value="${not empty sessionScope.user
                                     and auction.p_users_id eq sessionScope.user.u_id}"/>
-                    <%-- 진행 중인 경매에서만 판매자 외 사용자에게 입찰 폼을 보여준다. --%>
+                        <%-- 진행 중인 경매에서만 판매자 외 사용자에게 입찰 폼을 보여준다. --%>
                     <c:set var="showAuctionActions"
                            value="${auction.a_open eq 'Y' and not isAuctionSeller}"/>
                     <c:if test="${showAuctionActions}">
@@ -120,7 +133,7 @@
                             <p id="bidMessage" role="alert"></p>
                         </form>
                     </c:if>
-                    <%--  로그인 되어있고 내 물건 아니고 구매가능이고 경매가 열려있을 때  --%>
+                        <%--  로그인 되어있고 내 물건 아니고 구매가능이고 경매가 열려있을 때  --%>
                     <c:if test="${not empty sessionScope.user and sessionScope.user.u_id ne auction.p_users_id
                                   and auction.p_sale_status eq 'AVAILABLE' and auction.a_open eq 'Y'}">
                         <%--  productId 가지고 채팅방 이동  --%>
@@ -138,33 +151,33 @@
             <%-- 원 단위 정수가 아니거나 최소 입찰금액보다 낮으면
                  JS에서 폼 전송을 막고 경고 메시지를 표시하는 로직 --%>
             <c:if test="${showAuctionActions}">
-            <script>
-                const bidForm = document.getElementById("bidForm");
-                const input = document.getElementById("bidAmount");
-                const message = document.getElementById("bidMessage");
+                <script>
+                    const bidForm = document.getElementById("bidForm");
+                    const input = document.getElementById("bidAmount");
+                    const message = document.getElementById("bidMessage");
 
 
-                const minBid = Number(input.dataset.minBid);
+                    const minBid = Number(input.dataset.minBid);
 
-                bidForm.addEventListener("submit", function (event) {
-                    //유저가 쉼표빼고입력해도 문제없이 넘겨주게해주는로직
-                    const text = input.value.replace(/,/g, "").trim();
-                    const amount = Number(text);
-                    // 숫자들 사이에 문자가있어도 결론적으로 유저가 잘못입력해도 숫자만 넘어가게 예외처리
-                    const isValidWonAmount = /^[0-9]+$/.test(text) && Number.isSafeInteger(amount);
-                    // 경고 메시지를 통해 user에게 최소입찰금액이 얼만지 알려주게해주는로직
-                    if (!isValidWonAmount || amount < minBid) {
-                        event.preventDefault();
-                        message.textContent =
-                            // 경고문구에 쉼표를 붙여주는기능 ex. 최소 입찰금액은 10,000원입니다!
-                            "최소 입찰금액은 " + minBid.toLocaleString("ko-KR") + "원입니다!";
-                        return;
-                    }
+                    bidForm.addEventListener("submit", function (event) {
+                        //유저가 쉼표빼고입력해도 문제없이 넘겨주게해주는로직
+                        const text = input.value.replace(/,/g, "").trim();
+                        const amount = Number(text);
+                        // 숫자들 사이에 문자가있어도 결론적으로 유저가 잘못입력해도 숫자만 넘어가게 예외처리
+                        const isValidWonAmount = /^[0-9]+$/.test(text) && Number.isSafeInteger(amount);
+                        // 경고 메시지를 통해 user에게 최소입찰금액이 얼만지 알려주게해주는로직
+                        if (!isValidWonAmount || amount < minBid) {
+                            event.preventDefault();
+                            message.textContent =
+                                // 경고문구에 쉼표를 붙여주는기능 ex. 최소 입찰금액은 10,000원입니다!
+                                "최소 입찰금액은 " + minBid.toLocaleString("ko-KR") + "원입니다!";
+                            return;
+                        }
 
-                    // 유효한 금액이면 쉼표없이 바로 bid로 보냄
-                    input.value = String(amount);
-                });
-            </script>
+                        // 유효한 금액이면 쉼표없이 바로 bid로 보냄
+                        input.value = String(amount);
+                    });
+                </script>
             </c:if>
         </c:otherwise>
     </c:choose>
