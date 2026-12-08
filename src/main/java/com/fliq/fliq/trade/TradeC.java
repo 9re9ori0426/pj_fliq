@@ -22,8 +22,18 @@ public class TradeC extends HttpServlet {
             return;
         }
 
-        Long targetProductId = (Long) session.getAttribute("targetProductId");
-        Long offeredProductId = (Long) session.getAttribute("offeredProductId");
+        long targetProductId;
+        Long offeredProductId;
+
+        try {
+            targetProductId = Long.parseLong(request.getParameter("targetProductId"));
+
+            String offeredId = request.getParameter("offeredProductId");
+            offeredProductId = offeredId == null ? null : Long.valueOf(offeredId);
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "상품 번호를 확인해주세요.");
+            return;
+        }
 
         ProductDetailDTO targetProduct = TradeOfferDAO.findSaleProduct(targetProductId);
         request.setAttribute("targetProduct", targetProduct);
