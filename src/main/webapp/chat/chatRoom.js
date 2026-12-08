@@ -18,7 +18,7 @@ const shownMessageIds = new Set(
         (item) => item.dataset.messageId)
 );
 
-// 
+//
 const socketUrl = new URL(chatHistory.dataset.socketPath, window.location.href);
 socketUrl.protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 const socket = new WebSocket(socketUrl);
