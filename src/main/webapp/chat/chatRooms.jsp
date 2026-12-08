@@ -9,13 +9,12 @@
     <link rel="stylesheet" href="chat/chatRooms.css">
 </head>
 <body>
-<h1>${user.u_nickname}'s Chat Rooms</h1>
-<hr>
-
+<%-- 채팅방이 없을 때만 표시 --%>
 <c:if test="${empty rooms}">
     <p>참여 중인 채팅방이 없습니다.</p>
 </c:if>
 
+<%-- 채팅방들 표시 --%>
 <ul>
     <c:forEach var="room" items="${rooms}">
         <li>

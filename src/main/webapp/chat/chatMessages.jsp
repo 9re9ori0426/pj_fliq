@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="chat/chatMessages.css">
 </head>
 <body>
+<%-- 상품 정보 표시 --%>
 <div class="chat-product">
     <c:choose>
         <c:when test="${not empty room.pi_storage}">
@@ -34,15 +35,19 @@
     <button onclick="location.href='chatRoom'">채팅방 목록</button>
 </div>
 
+<%-- 메시지 없을 때만 표시 --%>
 <c:if test="${empty messages}">
     <p class="chat-empty">아직 메시지가 없습니다.</p>
 </c:if>
 
+<%-- 채팅 기록 표시 --%>
+<%-- dataset userId랑 socketPath 넘김 --%>
 <ul class="chat-history" data-user-id="${sessionScope.user.u_id}"
     data-socket-path="${pageContext.request.contextPath}/ws/chat/${room.cr_id}">
     <c:forEach items="${messages}" var="message">
         <c:set value="${message.cm_sender_id eq sessionScope.user.u_id}" var="mine"/>
 
+        <%-- dataset 메시지 id 넘김 --%>
         <li class="${mine ? 'message-mine' : 'message-other'}" data-message-id="${message.cm_id}">
             <c:if test="${not mine}">
                 <small class="message-nickname">${message.sender_nickname}</small>
@@ -57,6 +62,7 @@
         </li>
     </c:forEach>
 </ul>
+<%-- 메시지 입력 및 전송 --%>
 <form class="chat-compose" action="chatMessage" method="post">
     <input type="hidden" name="roomId" value="${room.cr_id}"/>
     <label>메시지</label>

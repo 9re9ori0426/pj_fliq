@@ -76,14 +76,16 @@
 
                 <a class="fliq-button fliq-button--primary sale-detail__buy"
                    href="${purchaseUrl}">구매하기</a>
-
+                <%--  채팅 기능  --%>
                 <form action="<c:url value='/chatRoom'/>" method="post">
                     <button type="submit" class="fliq-button"
                             name="productId" value="${product.p_id}">채팅하기</button>
                 </form>
+                <%--  교환 기능  --%>
+                <c:if test="${product.p_trade_ok eq 'Y'}">
+                    <a class="fliq-button" href="trade">교환하기</a>
+                </c:if>
             </c:if>
-
-            <button type="button">교환 제안</button>
         </section>
     </div>
 

@@ -62,9 +62,6 @@
                                 <c:otherwise>마감</c:otherwise>
                             </c:choose>
                         </span>
-                        <c:if test="${auction.p_trade_ok eq 'Y'}">
-                            <span class="auction-badge auction-badge--trade">교환 허용</span>
-                        </c:if>
                     </div>
 
                     <p class="auction-price">
@@ -127,10 +124,6 @@
                         <form action="chatRoom" method="post">
                             <button class="fliq-button" value="${auction.p_id}" name="productId">채팅하기</button>
                         </form>
-                    </c:if>
-
-                    <c:if test="${auction.p_trade_ok eq 'Y'}">
-                        <p class="auction-trade-note">첫 입찰 이후 교환 제안 불가</p>
                     </c:if>
                 </div>
             </div>
