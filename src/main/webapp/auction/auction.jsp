@@ -43,10 +43,24 @@
                 </div>
 
                 <div class="fliq-card__body">
+                    <div class="fliq-card__labels">
+                        <span class="product-label product-label--auction">경매</span>
+<%--                        <span class="product-label"><c:out value="${item.c_name}"/></span>--%>
+                    </div>
+
                     <h3 class="fliq-card__title"><c:out value="${item.p_title}"/></h3>
-                    <p class="fliq-card__price">
-                        시작가 <fmt:formatNumber value="${item.a_start_price}" pattern="#,##0"/>원
-                    </p>
+
+                    <div class="fliq-card__summary">
+                        <p class="fliq-card__price">
+                                ${item.a_bid_count gt 0 ? '현재 최고가' : '시작가'}
+                            <fmt:formatNumber value="${item.a_current_price}" pattern="#,##0"/>원
+                        </p>
+                        <c:if test="${item.a_open eq 'Y'}">
+            <span class="fliq-card__status">
+                입찰 가능 · 입찰 <c:out value="${item.a_bid_count}"/>건
+            </span>
+                        </c:if>
+                    </div>
                 </div>
             </a>
         </c:forEach>

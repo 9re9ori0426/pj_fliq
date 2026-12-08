@@ -23,22 +23,55 @@
     <select id="selectAuctionList"
             resultType="com.fliq.fliq.auction.AuctionDTO">
         <!--   상품의 시작가와 현재 입찰 최고가를 띄워주는 sql문    -->
-        SELECT p.p_id, p.p_title, a.a_start_price, a.a_status, i.pi_storage, (SELECT MAX(b.b_amount) FROM bid b
-        WHERE <include refid="validBid"/>) AS a_highest_bid,
+        SELECT p.p_id, p.p_title, a.a_start_price, a.a_status, i.pi_storage,
+        c.c_name,
+        <!-- 최고 입찰가가 없으면 시작가만 보여주기  -->
+        NVL(
+        (SELECT MAX(b.b_amount) FROM bid b WHERE <include refid="validBid"/>),
+        a.a_start_price
+        ) AS a_current_price,
+
+        <!-- 입찰 건수를 표시. -->
+        (SELECT COUNT(*) FROM bid b WHERE <include refid="validBid"/>) AS a_bid_count,
+
+        <!--  현재 시각이 경매 시작 시각 이상이고 종료 시각 전이면 입찰 가능이라고 표시. -->
+        CASE
+        WHEN a.a_start_at &lt;= SYSTIMESTAMP AND a.a_end_at &gt; SYSTIMESTAMP
+        THEN 'Y'
+        ELSE 'N'
+        END AS a_open,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
         <!-- 두 테이블을 조회 (경매테이블이 참조하는 상품번호연결) -->
         JOIN auction a ON a.a_product_id = p.p_id
-        left JOIN product_image i on i.pi_product_id = p.p_id
+        <!-- 상품의 카테고리 번호로 카테고리 이름을 조회 -->
+        JOIN category c ON c.c_id = p.p_category_id
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
         WHERE <include refid="openAuction"/>
-        <!--    p.p_id를 기준으로 내림차순(DESC)정렬    -->
         <!-- 카테고리를 선택한 경우에만 상품 분류 조건을 붙인다. -->
         <if test="_parameter != null and _parameter != ''">
             AND TO_CHAR(p.p_category_id) = #{_parameter}
         </if>
+        <!--    p.p_id를 기준으로 내림차순(DESC)정렬    -->
         ORDER BY p.p_id DESC
     </select>
+    <!-- 경매 마감 버튼으로 판매자 본인의 진행 중인 경매에 유효 입찰이 있으면 즉시 만료시킨다. -->
+    <update id="shortenAuctionForSeller">
+        UPDATE auction a
+        SET a_end_at = SYSTIMESTAMP
+        WHERE a.a_product_id = #{productId}
+        AND a.a_start_at &lt; SYSTIMESTAMP
+        AND a.a_end_at &gt; SYSTIMESTAMP
+        AND EXISTS (
+            SELECT 1
+            FROM product p CROSS JOIN bid b
+            WHERE p.p_id = a.a_product_id
+            AND p.p_users_id = #{sellerId}
+            AND <include refid="openAuction"/>
+            AND <include refid="validBid"/>
+        )
+    </update>
 
     <!--  상품클릭시 그 상품의 경매 상세페이지를 조회  -->
     <select id="selectAuction"

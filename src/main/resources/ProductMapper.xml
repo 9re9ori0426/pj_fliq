@@ -33,11 +33,11 @@
         <include refid="auctionOpenFlag"/>,
         (SELECT MAX(b.b_amount)
         FROM bid b
-        WHERE b.b_auction_id = a.a_id) AS a_highest_bid,
-        <!-- 현재 경매 번호에 연결된 입찰 건수를 DTO의 a_bid_count에 담는다. -->
+        WHERE <include refid="auctionSql.validBid"/>) AS a_highest_bid,
+        <!-- 현재 경매의 유효 입찰 건수를 DTO의 a_bid_count에 담는다. -->
         (SELECT COUNT(*)
         FROM bid b
-        WHERE b.b_auction_id = a.a_id) AS a_bid_count,
+        WHERE <include refid="auctionSql.validBid"/>) AS a_bid_count,
         <!-- 사진 호버 타이머가 읽을 수 있도록 종료 시각에 시간대까지 붙인다. -->
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
@@ -90,9 +90,12 @@
         a.a_start_price,
         <!-- 검색 결과의 경매 카드에 입찰 가능 여부를 전달한다. -->
         <include refid="auctionOpenFlag"/>,
+        (SELECT MAX(b.b_amount)
+        FROM bid b
+        WHERE <include refid="auctionSql.validBid"/>) AS a_highest_bid,
         (SELECT COUNT(*)
         FROM bid b
-        WHERE b.b_auction_id = a.a_id) AS a_bid_count,
+        WHERE <include refid="auctionSql.validBid"/>) AS a_bid_count,
         TO_CHAR(a.a_end_at AT TIME ZONE '+09:00',
         'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM') AS a_end_at_text
         FROM product p
