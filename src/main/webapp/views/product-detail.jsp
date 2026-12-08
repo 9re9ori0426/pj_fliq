@@ -3,7 +3,9 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
-<section class="sale-detail">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/listing-detail.css?ui=1">
+
+<section class="sale-detail sale-detail--listing">
     <a class="sale-detail__back" href="<c:url value='/sell'/>#product-list">
         ← 일반판매 목록
     </a>
@@ -64,8 +66,17 @@
                 <dd><c:out value="${product.p_id}" /></dd>
             </dl>
 
-            <a class="fliq-button sale-detail__description-link"
-               href="#product-description">상품 설명 보기 ↓</a>
+            <section id="product-description" class="sale-detail__description listing-details__text">
+                <h2>상품 설명</h2>
+                <c:choose>
+                    <c:when test="${not empty product.p_description}">
+                        <p><c:out value="${product.p_description}" /></p>
+                    </c:when>
+                    <c:otherwise>
+                        <p>등록된 설명이 없습니다.</p>
+                    </c:otherwise>
+                </c:choose>
+            </section>
 
             <%-- 다른 판매자의 판매 중 상품을 보는 로그인 회원에게 버튼을 표시한다. --%>
             <c:if test="${not empty sessionScope.user and sessionScope.user.u_id ne product.p_users_id
@@ -88,16 +99,4 @@
             </c:if>
         </section>
     </div>
-
-    <section id="product-description" class="sale-detail__description">
-        <h2>상품 설명</h2>
-        <c:choose>
-            <c:when test="${not empty product.p_description}">
-                <p><c:out value="${product.p_description}" /></p>
-            </c:when>
-            <c:otherwise>
-                <p>등록된 설명이 없습니다.</p>
-            </c:otherwise>
-        </c:choose>
-    </section>
 </section>

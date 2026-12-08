@@ -1,0 +1,191 @@
+/* 홈 배너, 카테고리, 상품 카드에 같은 바탕색과 테두리색을 사용한다. */
+body {
+    --home-ground: #f6f7fa;
+    --home-paper: #fff;
+    --home-ink: #18263b;
+    --home-muted: #4b5d74;
+    --home-line: #dfe5ee;
+    --home-blue: #254abb;
+    --home-selected: #eaf0ff;
+    background: var(--home-ground);
+    color: var(--home-ink);
+}
+
+.fliq-header {
+    border-bottom-color: var(--home-line);
+}
+
+.fliq-logo {
+    color: var(--home-blue);
+}
+
+.fliq-search {
+    border-color: var(--home-line);
+    background: var(--home-ground);
+}
+
+.fliq-search:focus-within {
+    border-color: var(--home-blue);
+    box-shadow: 0 0 0 3px var(--home-selected);
+}
+
+.fliq-header .fliq-button--primary {
+    border-color: var(--home-blue);
+    background: var(--home-blue);
+    color: #fff;
+}
+
+.fliq-main {
+    padding-top: clamp(20px, 3vw, 36px);
+}
+
+/* 기존 배너 사진의 따뜻한 톤을 살리고 제목은 짙은 남색으로 읽히게 한다. */
+.fliq-hero {
+    border-color: #e5e4df;
+    border-radius: 20px;
+    background: linear-gradient(108deg, #faf9f6, #f0ede6);
+    box-shadow: none;
+}
+
+.fliq-hero h1 {
+    color: var(--home-ink);
+    font-size: clamp(29px, 3.5vw, 46px);
+}
+
+.fliq-hero p {
+    color: var(--home-muted);
+}
+
+.fliq-filters[aria-label="판매 방식"] {
+    gap: 12px;
+    margin: 20px 0 12px;
+    border-bottom-color: var(--home-line);
+}
+
+.fliq-filters[aria-label="판매 방식"] .fliq-button {
+    padding-inline: 10px;
+    color: var(--home-muted);
+}
+
+.fliq-filters[aria-label="판매 방식"] .fliq-button[aria-current="true"] {
+    color: var(--home-blue);
+}
+
+.fliq-filters[aria-label="판매 방식"] .fliq-button::after {
+    background: var(--home-blue);
+}
+
+/* 카테고리 버튼의 바탕을 통일하고 선택한 버튼에 파란색을 준다. */
+.fliq-categories {
+    gap: 8px;
+    padding: 8px 0 22px;
+}
+
+.fliq-category,
+.fliq-category:first-child {
+    border: 1px solid var(--home-line);
+    background: var(--home-paper);
+    color: var(--home-ink);
+}
+
+.fliq-category__photo {
+    background: #f2f3f5;
+}
+
+.fliq-category[aria-current="true"] {
+    border-color: #8ea7eb;
+    background: var(--home-selected);
+    color: #233d88;
+}
+
+.fliq-category:active {
+    border-color: #8ea7eb;
+    background: var(--home-selected);
+}
+
+/* 사진, 상품명, 가격이 읽히는 순서에 맞춰 카드의 대비를 조절한다. */
+.fliq-product-list .fliq-section-title {
+    margin-bottom: 14px;
+    color: var(--home-ink);
+    line-height: 1.22;
+}
+
+.fliq-product-list .fliq-card {
+    border-color: var(--home-line);
+    border-radius: 16px;
+    background: var(--home-paper);
+    box-shadow: 0 3px 10px rgba(24, 38, 59, 0.04);
+}
+
+.fliq-product-list .fliq-card__thumbnail {
+    background: #f2f3f5;
+}
+
+.fliq-product-list .fliq-card__title {
+    color: var(--home-ink);
+}
+
+.fliq-product-list .fliq-card__price {
+    color: var(--home-ink);
+    font-weight: 800;
+}
+
+.fliq-product-list .fliq-card__status {
+    color: var(--home-muted);
+}
+
+.fliq-product-list .product-label--auction {
+    border-color: #c7d5fb;
+    background: var(--home-selected);
+    color: #28489c;
+}
+
+/* 키보드로 상품을 선택했을 때 카드 테두리가 배경에 묻히지 않게 한다. */
+.fliq-product-list .fliq-card:focus-within {
+    border-color: var(--home-blue);
+    box-shadow: 0 0 0 2px var(--home-blue);
+}
+
+.fliq-footer {
+    background: #1b283d;
+    color: #e0e7f4;
+}
+
+.fliq-footer__bottom {
+    border-top-color: #3c4e6a;
+    background: #172235;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .fliq-header .fliq-account .fliq-button--primary:hover,
+    .fliq-header .fliq-search .fliq-button--primary:hover {
+        border-color: #1d3b99;
+        background: #1d3b99;
+        color: #fff;
+    }
+
+    .fliq-category:not([aria-current="true"]):hover:not(:active) {
+        border-color: #9eb2e6;
+        background: #f1f5ff;
+        box-shadow: 0 6px 14px rgba(24, 38, 59, 0.09);
+    }
+
+    .fliq-product-list .fliq-card:hover:not(:focus-within) {
+        border-color: #a7b8e4;
+        box-shadow: 0 10px 22px rgba(24, 38, 59, 0.11);
+    }
+}
+
+@media (max-width: 480px) {
+    .fliq-hero {
+        border-radius: 15px;
+    }
+
+    .fliq-categories {
+        gap: 6px;
+    }
+
+    .fliq-filters[aria-label="판매 방식"] {
+        margin-top: 14px;
+    }
+}

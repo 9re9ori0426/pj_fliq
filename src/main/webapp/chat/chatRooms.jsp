@@ -5,42 +5,65 @@
 <html lang="ko">
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Chat Room</title>
-    <link rel="stylesheet" href="chat/chatRooms.css">
+    <title>채팅방 · FLIQ</title>
+    <link rel="stylesheet" href="<c:url value='/chat/chat-ui.css?ui=1'/>">
 </head>
-<body>
-<%-- 채팅방이 없을 때만 표시 --%>
-<c:if test="${empty rooms}">
-    <p>참여 중인 채팅방이 없습니다.</p>
-</c:if>
+<body class="chat-page">
+<main class="chat-shell chat-shell--rooms">
+    <nav class="chat-nav" aria-label="채팅 화면 이동">
+        <a class="chat-back" href="<c:url value='/home'/>">← FLIQ 홈</a>
+    </nav>
+    <header class="chat-index">
+        <h1>채팅방</h1>
+        <p><c:out value="${user.u_nickname}"/> 님이 참여 중인 대화</p>
+    </header>
 
-<%-- 채팅방들 표시 --%>
-<ul>
-    <c:forEach var="room" items="${rooms}">
-        <li>
-            <c:choose>
-                <c:when test="${not empty room.pi_storage}">
-                    <img src="<c:out value='${room.pi_storage}'/>" alt="상품 대표 이미지">
-                </c:when>
-                <c:otherwise>사진 없음</c:otherwise>
-            </c:choose>
-            <br>
+    <c:if test="${empty rooms}">
+        <div class="chat-list-empty"><p>참여 중인 채팅방이 없습니다.</p>
+            <a class="chat-link" href="<c:url value='/home'/>">상품 둘러보기</a>
+        </div>
+    </c:if>
 
-            <strong><c:out value="${room.p_title}"/></strong>
-            <br>
-
-            <c:choose>
-                <c:when test="${not empty room.display_price}">
-                    <c:out value="${room.price_label}"/> :
-                    <fmt:formatNumber value="${room.display_price}" pattern="#,###"/>원 <br>
-                </c:when>
-                <c:otherwise>가격 정보 없음</c:otherwise>
-            </c:choose>
-
-            <span>판매 상태 : ${room.p_sale_status}</span><br>
-            <span>채팅방 ${room.cr_id}번</span><br>
-            <button onclick="location.href='chatMessage?roomId=${room.cr_id}'">대화 열기</button>
-        </li>
-    </c:forEach>
-</ul>
+    <ul class="chat-room-list">
+        <c:forEach var="room" items="${rooms}">
+            <c:url var="roomUrl" value="/chatMessage">
+                <c:param name="roomId" value="${room.cr_id}"/>
+            </c:url>
+            <li>
+                <a class="chat-room-card" href="<c:out value='${roomUrl}'/>">
+                    <c:choose>
+                        <c:when test="${not empty room.pi_storage}">
+                            <img class="chat-thumb" src="<c:out value='${room.pi_storage}'/>" alt="">
+                        </c:when>
+                        <c:otherwise><span class="chat-thumb chat-thumb--empty">사진 없음</span></c:otherwise>
+                    </c:choose>
+                    <span class="chat-room-card__info">
+                        <strong><c:out value="${room.p_title}"/></strong>
+                        <span class="chat-room-card__price">
+                            <c:choose>
+                                <c:when test="${not empty room.display_price}">
+                                    <c:out value="${room.price_label}"/>
+                                    <fmt:formatNumber value="${room.display_price}" pattern="#,###"/>원
+                                </c:when>
+                                <c:otherwise>가격 정보 없음</c:otherwise>
+                            </c:choose>
+                        </span>
+                        <span class="chat-room-card__status">
+                            <c:choose>
+                                <c:when test="${room.p_sale_status eq 'AVAILABLE'}">판매 중</c:when>
+                                <c:when test="${room.p_sale_status eq 'RESERVED'}">예약 중</c:when>
+                                <c:when test="${room.p_sale_status eq 'SOLD'}">판매 완료</c:when>
+                                <c:when test="${room.p_sale_status eq 'TRADED'}">교환 완료</c:when>
+                                <c:when test="${room.p_sale_status eq 'ENDED'}">거래 종료</c:when>
+                                <c:otherwise><c:out value="${room.p_sale_status}"/></c:otherwise>
+                            </c:choose>
+                        </span>
+                    </span>
+                    <span class="chat-room-card__open">대화 열기 <span aria-hidden="true">→</span></span>
+                </a>
+            </li>
+        </c:forEach>
+    </ul>
+</main>
 </body>
+</html>
