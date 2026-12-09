@@ -6,7 +6,7 @@
     <select id="findChatRoom" parameterType="map" resultType="com.fliq.fliq.chat.ChatRoomDTO">
         <!-- 채팅방id, 상품id, 판매자id, 구매자id, 상품이름, 상품판매상태('SALE', 'AUCTION'), 상품이미지, 가격, 상품가격상태(판매상태에 따라 다르게 표시 -->
         SELECT cr.cr_id, cr.cr_product_id, cr.cr_seller_id, cr.cr_buyer_id,
-        p.p_title, p.p_sale_status, p.p_sale_type, pi.pi_storage,
+        p.p_title, p.p_sale_status, p.p_sale_type, pi.pi_storage, other_user.u_nickname AS opponent_nickname,
         <!--  표시 가격 : 일반 판매면 판매가, 경매면 낙찰가/최고경매가/시작가 중에 가장 큰거  -->
         CASE
         WHEN p.p_sale_type = 'SALE' THEN p.p_sale_price
@@ -22,6 +22,10 @@
         END AS price_label
         FROM chat_room cr
         JOIN product p ON p.p_id = cr.cr_product_id
+        JOIN users other_user ON other_user.u_id = CASE
+        WHEN cr.cr_seller_id = #{userId} THEN cr.cr_buyer_id
+        ELSE cr.cr_seller_id
+        END
         LEFT JOIN product_image pi ON pi.pi_product_id = p.p_id
         LEFT JOIN auction a ON a.a_product_id = p.p_id
         LEFT JOIN bid w ON w.b_auction_id = a.a_id AND w.b_id = a.a_winning_bid_id
@@ -42,7 +46,7 @@
     <!--  roomId로 메시지들 조회  -->
     <select id="findChatMessageByRoomId" resultType="com.fliq.fliq.chat.ChatMessageDTO">
         SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
-                TO_CHAR(cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
+        TO_CHAR(cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
         FROM chat_message cm JOIN users u ON u.u_id = cm.cm_sender_id
         WHERE cm.cm_chat_room_id = #{room_id}
         ORDER BY cm.cm_created_at, cm.cm_id
@@ -70,15 +74,15 @@
         FROM product p
         <!--  판매중이고, 내 물건에 채팅 거는거 아니고, (일반판매이거나, 아직 종료되지 않은 경매)  -->
         WHERE p.p_id = #{productId}
-          AND p.p_sale_status = 'AVAILABLE'
-          AND p.p_users_id != #{buyerId}
-          AND (p.p_sale_type = 'SALE' OR (p.p_sale_type = 'AUCTION'
-                                          AND EXISTS (SELECT 1 FROM auction a
-                                                      WHERE a.a_product_id = p.p_id
-                                                      AND a.a_status = 'OPEN'
-                                                      AND a.a_end_at &gt; systimestamp)
-                                          )
-              )
+        AND p.p_sale_status = 'AVAILABLE'
+        AND p.p_users_id != #{buyerId}
+        AND (p.p_sale_type = 'SALE' OR (p.p_sale_type = 'AUCTION'
+        AND EXISTS (SELECT 1 FROM auction a
+        WHERE a.a_product_id = p.p_id
+        AND a.a_status = 'OPEN'
+        AND a.a_end_at &gt; systimestamp)
+        )
+        )
     </insert>
     <!--  판매나 경매가 열려있을 경우, 메시지 새로 만듬  -->
     <insert id="makeMessage" parameterType="map">
@@ -93,16 +97,16 @@
         <!--  송신자가 판매자/구매자이고, ((일반판매이고 판매중이거나 예약중)이거나 (경매이고 판매중이고 입찰가능할 경우))  -->
         WHERE cr.cr_id = #{roomId} AND (cr.cr_seller_id = #{senderId} OR cr.cr_buyer_id = #{senderId})
         AND ((p.p_sale_type = 'SALE' AND p.p_sale_status IN ('AVAILABLE', 'RESERVED'))
-            OR (p.p_sale_type = 'AUCTION' AND p.p_sale_status = 'AVAILABLE'
-            AND EXISTS (SELECT 1 FROM auction a
-                        WHERE a.a_product_id = p.p_id AND a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp)
-            )
+        OR (p.p_sale_type = 'AUCTION' AND p.p_sale_status = 'AVAILABLE'
+        AND EXISTS (SELECT 1 FROM auction a
+        WHERE a.a_product_id = p.p_id AND a.a_status = 'OPEN' AND a.a_end_at &gt; systimestamp)
+        )
         )
     </insert>
     <!--  메시지id로 메시지 조회  -->
     <select id="findChatMessageByMessageId" parameterType="long" resultType="com.fliq.fliq.chat.ChatMessageDTO">
         SELECT cm.cm_id, cm.cm_sender_id, cm.cm_text_body, u.u_nickname AS sender_nickname,
-               TO_CHAR(cm.cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
+        TO_CHAR(cm.cm_created_at AT TIME ZONE 'Asia/Seoul', 'YY-MM-DD HH24:MI:SS') AS sent_at
         FROM chat_message cm
         JOIN users u ON u.u_id = cm.cm_sender_id
         WHERE cm.cm_id = #{messageId}

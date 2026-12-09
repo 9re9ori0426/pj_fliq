@@ -13,6 +13,7 @@ public class ChatRoomDTO {
     private long cr_product_id;
     private long cr_seller_id;
     private long cr_buyer_id;
+    private String opponent_nickname;
 //  PRODUCT 정보
     private String p_title;
     private String p_sale_status;
