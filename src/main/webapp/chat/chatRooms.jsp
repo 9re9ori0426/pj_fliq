@@ -13,10 +13,6 @@
     <nav class="chat-nav" aria-label="채팅 화면 이동">
         <a class="chat-back" href="<c:url value='/home'/>">← FLIQ 홈</a>
     </nav>
-    <header class="chat-index">
-        <h1>채팅방</h1>
-        <p><c:out value="${user.u_nickname}"/> 님이 참여 중인 대화</p>
-    </header>
 
     <c:if test="${empty rooms}">
         <div class="chat-list-empty"><p>참여 중인 채팅방이 없습니다.</p>
@@ -55,11 +51,17 @@
                                 <c:when test="${room.p_sale_status eq 'SOLD'}">판매 완료</c:when>
                                 <c:when test="${room.p_sale_status eq 'TRADED'}">교환 완료</c:when>
                                 <c:when test="${room.p_sale_status eq 'ENDED'}">거래 종료</c:when>
+                                <c:when test="${room.p_sale_status eq 'DELETED'}">삭제됨</c:when>
                                 <c:otherwise><c:out value="${room.p_sale_status}"/></c:otherwise>
                             </c:choose>
                         </span>
                     </span>
-                    <span class="chat-room-card__open">대화 열기 <span aria-hidden="true">→</span></span>
+                    <div class="chat-room-card__actions">
+                        <span class="chat-room-card__nickname">
+                            <c:out value="${room.opponent_nickname}"/>
+                        </span>
+                        <span class="chat-room-card__open">대화 열기 <span aria-hidden="true">→</span></span>
+                    </div>
                 </a>
             </li>
         </c:forEach>

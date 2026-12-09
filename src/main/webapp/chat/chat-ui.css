@@ -129,6 +129,20 @@
     font-size: 13px;
 }
 
+.chat-room-card__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.chat-room-card__nickname {
+    font-size: 13px;
+    font-weight: 700;
+    max-width: 12rem;
+    overflow-wrap: anywhere;
+}
+
 .chat-room-card__open {
     color: var(--chat-blue);
     font-size: 13px;
@@ -366,8 +380,9 @@
         padding: 10px;
     }
 
-    .chat-room-card__open {
+    .chat-room-card__actions {
         grid-column: 2;
+        align-items: flex-start;
     }
 
     .message-line {
