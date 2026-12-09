@@ -23,9 +23,8 @@ public class BidC extends HttpServlet {
             request.setAttribute("content", "/bid/bid.jsp");
             request.getRequestDispatcher("/index.jsp").forward(request, response);
         } else {
-            // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+            // 로그인 화면을 공통 레이아웃에 넘긴다.
             request.setAttribute("content", "/user/login.jsp");
-            request.setAttribute("pageCss", "/css/auth.css");
             request.getRequestDispatcher("/index.jsp").forward(request, response);
         }
     }

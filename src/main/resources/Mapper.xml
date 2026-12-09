@@ -51,8 +51,22 @@
         AND u_password = #{u_password}
     </delete>
 
+<!--  이메일 중복체크  -->
     <select id="countUserByEmail" parameterType="string" resultType="int">
         SELECT COUNT(*)
+        FROM users
+        WHERE u_email = #{value, jdbcType=VARCHAR}
+    </select>
+    <!-- 닉네임 중복 확인 -->
+    <select id="countUserByNickname" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM users
+        WHERE u_nickname = #{value, jdbcType=VARCHAR}
+    </select>
+
+    <!-- 가입 이메일로 로그인 닉네임 조회 -->
+    <select id="findLoginNicknameByEmail" parameterType="string" resultType="string">
+        SELECT u_nickname
         FROM users
         WHERE u_email = #{value, jdbcType=VARCHAR}
     </select>

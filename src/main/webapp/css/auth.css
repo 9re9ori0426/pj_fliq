@@ -186,6 +186,14 @@
     background: #edf2ff;
 }
 
+.fliq-auth__footer--find-result {
+    color: #111;
+}
+
+.fliq-auth__footer--find-result a:hover {
+    background: transparent;
+}
+
 .fliq-auth a:focus-visible,
 .fliq-auth button:focus-visible {
     outline: 2px solid var(--auth-blue);

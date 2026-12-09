@@ -4,21 +4,52 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="orderMapper">
-    <!-- 다른 회원의 판매 중 상품을 확인 화면의 가격으로 구매한다. -->
+    <!-- 구매할 수 있는 일반판매 상품의 판매가나 낙찰자 본인의 낙찰가를 반환해주는 로직 -->
+    <sql id="eligiblePurchasePrice">
+        CASE
+            WHEN p.p_sale_type = 'SALE' AND p.p_sale_status = 'AVAILABLE'
+            THEN p.p_sale_price
+            WHEN p.p_sale_type = 'AUCTION' AND p.p_sale_status IN ('RESERVED', 'ENDED')
+            THEN (
+                SELECT b.b_amount
+                FROM auction a
+                JOIN bid b ON b.b_auction_id = a.a_id AND b.b_id = a.a_winning_bid_id
+                WHERE a.a_product_id = p.p_id
+                  AND a.a_status = 'WON'
+                  AND b.b_bidder_id = #{o_buyer_id}
+            )
+        END
+    </sql>
+
+    <!-- 결제 화면에 표시할 상품 정보와 구매 금액을 조회해주는 로직 -->
+    <select id="findPurchasable" resultType="com.fliq.fliq.product.OrderDTO">
+        SELECT p.p_id AS o_product_id, p.p_title, p.p_sale_type AS entry_type, i.pi_storage,
+               <include refid="eligiblePurchasePrice"/> AS o_total_amount
+        FROM product p
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        WHERE p.p_id = #{o_product_id}
+          AND p.p_users_id != #{o_buyer_id}
+          AND <include refid="eligiblePurchasePrice"/> IS NOT NULL
+    </select>
+
+    <!-- 결제하기를 누르면 구매 자격과 금액을 다시 확인해 상품을 판매완료로 바꿔주는 로직 -->
     <update id="markProductSold">
-        UPDATE product SET p_sale_status = 'SOLD',
-        p_updated_at = SYSTIMESTAMP
-        WHERE p_id = #{o_product_id} AND p_users_id != #{o_buyer_id}
-        AND p_sale_type = 'SALE'
-        AND p_sale_status = 'AVAILABLE'
-        AND p_sale_price = #{o_total_amount}
+        UPDATE product p
+        SET p_sale_status = 'SOLD', p_updated_at = SYSTIMESTAMP
+        WHERE p.p_id = #{o_product_id}
+          AND p.p_users_id != #{o_buyer_id}
+          AND <include refid="eligiblePurchasePrice"/> = #{o_total_amount}
     </update>
-    <!--  INSERT ... SELECT로 상품 가격을 읽어 주문 금액에 저장한다.  -->
+
+    <!-- 판매가 또는 확정 낙찰가를 읽어 주문을 저장해주는 로직 -->
     <insert id="insertPurchaseOrder">
-        INSERT INTO orders (o_id,o_product_id,o_buyer_id,o_total_amount)
-        SELECT orders_seq.NEXTVAL, p_id,#{o_buyer_id},p_sale_price
-        FROM product
-        WHERE p_id = #{o_product_id}
+        INSERT INTO orders (o_id, o_product_id, o_buyer_id, o_auction_id, o_total_amount)
+        SELECT orders_seq.NEXTVAL, p.p_id, #{o_buyer_id}, a.a_id,
+               CASE WHEN a.a_id IS NULL THEN p.p_sale_price ELSE b.b_amount END
+        FROM product p
+        LEFT JOIN auction a ON a.a_product_id = p.p_id AND p.p_sale_type = 'AUCTION'
+        LEFT JOIN bid b ON b.b_auction_id = a.a_id AND b.b_id = a.a_winning_bid_id
+        WHERE p.p_id = #{o_product_id}
     </insert>
 
     <!-- 완료 주문과 낙찰 상품을 구매 목록에 함께 표시한다. -->

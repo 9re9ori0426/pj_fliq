@@ -7,25 +7,37 @@
 </c:url>
 <fmt:formatNumber var="money" value="${param.amount}" pattern="#,##0"/>
 
-<section class="sale-detail auction-view">
-    <h1><c:out value="${auction.p_title}"/></h1>
-    <p>입찰 전 금액 확인</p>
+<link rel="stylesheet" href="<c:url value='/css/bid.css'/>">
 
-    <div class="sale-detail__summary bid-confirm-card">
-        <h2>${money}원으로 입찰할까요?</h2>
+<section class="bid-confirm" aria-labelledby="bid-title">
+    <header class="bid-confirm__heading">
+        <h1 id="bid-title"><c:out value="${auction.p_title}"/></h1>
+        <p>입찰 전 금액 확인</p>
+    </header>
 
-        <p>
-            현재가 <fmt:formatNumber value="${auction.a_current_price}" pattern="#,##0"/>원
-            · 현재 최소 입찰가 <fmt:formatNumber value="${auction.minBid}" pattern="#,##0"/>원
-        </p>
+    <div class="bid-confirm__card">
+        <h2>이 금액으로 입찰할까요?</h2>
 
-        <p class="bid-confirm-price">입찰 금액 ${money}원</p>
+        <dl class="bid-confirm__prices">
+            <div>
+                <dt>현재가</dt>
+                <dd><fmt:formatNumber value="${auction.a_current_price}" pattern="#,##0"/>원</dd>
+            </div>
+            <div>
+                <dt>최소 입찰가</dt>
+                <dd><fmt:formatNumber value="${auction.minBid}" pattern="#,##0"/>원</dd>
+            </div>
+            <div class="bid-confirm__amount">
+                <dt>내 입찰 금액</dt>
+                <dd><c:out value="${money}"/>원</dd>
+            </div>
+        </dl>
 
         <c:if test="${not empty bidError}">
-            <p role="alert"><c:out value="${bidError}"/></p>
+            <p class="bid-confirm__error" role="alert"><c:out value="${bidError}"/></p>
         </c:if>
 
-        <div class="bid-controls">
+        <div class="bid-confirm__actions">
             <a class="fliq-button" href="${detailUrl}">돌아가기</a>
 
             <c:if test="${not empty auction and not empty sessionScope.user
@@ -33,11 +45,9 @@
                           and auction.a_open eq 'Y'}">
                 <form method="post" action="<c:url value='/bid'/>">
                     <input type="hidden" name="productId" value="${auction.p_id}">
-                    <input type="hidden" name="amount"
-                           value="<c:out value='${param.amount}'/>">
-
+                    <input type="hidden" name="amount" value="<c:out value='${param.amount}'/>">
                     <button type="submit" class="fliq-button fliq-button--primary">
-                            ${money}원 입찰하기
+                        입찰 확정
                     </button>
                 </form>
             </c:if>

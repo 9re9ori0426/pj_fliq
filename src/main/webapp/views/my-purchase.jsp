@@ -13,11 +13,11 @@
         <c:otherwise>
             <div class="purchase-history__list">
                 <c:forEach var="order" items="${orders}">
-                    <%-- 낙찰 항목은 경매 상세로, 완료 주문은 주문 상세로 연결한다. --%>
+                    <%-- 낙찰 항목을 결제 화면으로, 완료 주문을 주문 상세로 연결해주는 로직 --%>
                     <c:set var="auctionWin" value="${order.entry_type eq 'WIN'}"/>
                     <c:choose>
                         <c:when test="${auctionWin}">
-                            <c:url var="detailUrl" value="/auction-detail">
+                            <c:url var="detailUrl" value="/pay">
                                 <c:param name="productId" value="${order.o_product_id}"/>
                             </c:url>
                         </c:when>
@@ -74,10 +74,10 @@
                                 </p>
                             </div>
 
-                            <%-- 연결할 상세 화면에 맞춰 링크 문구를 표시한다. --%>
+                            <%-- 낙찰 항목에 결제하기를, 완료 주문에 주문 상세 보기를 표시해주는 로직 --%>
                             <footer class="purchase-row__footer">
                                 <a class="purchase-row__link" href="${detailUrl}">
-                                    ${auctionWin ? '경매 상세 보기' : '주문 상세 보기'} <span aria-hidden="true">›</span>
+                                    ${auctionWin ? '결제하기' : '주문 상세 보기'} <span aria-hidden="true">›</span>
                                 </a>
                             </footer>
                         </div>
