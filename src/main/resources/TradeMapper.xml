@@ -3,11 +3,81 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="tradeMapper">
-    <!-- userId로 상품 id랑 이름 조회 -->
-    <select id="findMyAvailableProducts" resultType="com.fliq.fliq.trade.TradeOfferDTO">
-        SELECT p_id, p_title
-        FROM product
-        WHERE p_users_id = #{userId} AND p_sale_type = 'SALE' AND p_sale_status = 'AVAILABLE'
-        ORDER BY p_created_at DESC, p_id DESC
+    <!-- 일반판매 구매가능 조회 (공통) -->
+    <sql id="availableSaleProducts">
+        SELECT p.p_id, p.p_users_id, p.p_title, p.p_sale_price, pi.pi_storage
+        FROM product p
+        LEFT JOIN product_image pi ON pi.pi_product_id = p.p_id
+        WHERE p.p_sale_type = 'SALE' AND p.p_sale_status = 'AVAILABLE'
+    </sql>
+    <!-- 상대 교환 상품 -->
+    <select id="findTargetProduct" resultType="com.fliq.fliq.product.ProductDetailDTO">
+        <include refid="availableSaleProducts"/>
+        AND p.p_id = #{productId} AND p.p_users_id != #{userId} AND p.p_trade_ok = 'Y'
+    </select>
+    <!-- 제안 가능 상품 목록 -->
+    <select id="findMyTradableProducts" resultType="com.fliq.fliq.product.ProductDetailDTO">
+        <include refid="availableSaleProducts"/>
+        AND p.p_users_id = #{userId}
+        ORDER BY p.p_created_at DESC, p.p_id DESC
+    </select>
+    <!-- 내가 고른 제안 상품 -->
+    <select id="findOfferedProduct" resultType="com.fliq.fliq.product.ProductDetailDTO">
+        <include refid="availableSaleProducts"/>
+        AND p.p_id = #{productId} AND p.p_users_id = #{userId}
+    </select>
+    <!-- 교환 상품에 이미 보낸 제안이 있는지 확인 -->
+    <select id="checkPendingOffer" parameterType="com.fliq.fliq.trade.TradeOfferDTO" resultType="int">
+        SELECT count(*)
+        FROM trade_offer
+        WHERE to_sender_id = #{to_sender_id}
+        AND to_target_product_id = #{to_target_product_id}
+        AND to_offered_product_id = #{to_offered_product_id}
+        AND to_status = 'PENDING'
+    </select>
+    <!-- 교환 제안 만들기 -->
+    <insert id="createPendingOffer" parameterType="com.fliq.fliq.trade.TradeOfferDTO">
+        <selectKey keyProperty="to_id" resultType="long" order="BEFORE">
+            SELECT trade_offer_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO trade_offer (to_id, to_target_product_id, to_offered_product_id,
+                                to_sender_id, to_receiver_id, to_status)
+        VALUES (#{to_id}, #{to_target_product_id}, #{to_offered_product_id},
+                #{to_sender_id}, #{to_receiver_id}, 'PENDING')
+    </insert>
+    <!-- 제안 한 건에 두 상품 정보와 두 회원 닉네임 조회 (공통) -->
+    <sql id="tradeOfferDetail">
+        SELECT t.to_id, t.to_sender_id, t.to_receiver_id, t.to_status,
+                target.p_title AS target_title, offered.p_title AS offered_title,
+                sender.u_nickname AS sender_nickname, receiver.u_nickname AS receiver_nickname,
+                CASE t.to_status
+                    WHEN 'PENDING' THEN '대기중'
+                    WHEN 'ACCEPTED' THEN '교환완료'
+                    WHEN 'REJECTED' THEN '거절됨'
+                    WHEN 'WITHDRAWN' THEN '철회'
+                    WHEN 'INVALID' THEN '무효'
+                END AS status_label
+        FROM trade_offer t
+        JOIN product target ON target.p_id = t.to_target_product_id
+        JOIN product offered ON offered.p_id = t.to_offered_product_id
+        JOIN users sender ON sender.u_id = t.to_sender_id
+        JOIN users receiver ON receiver.u_id = t.to_receiver_id
+    </sql>
+    <!-- 받은 제안 조회 -->
+    <select id="findReceivedOffers" resultType="com.fliq.fliq.trade.TradeOfferDTO">
+        <include refid="tradeOfferDetail"/>
+        WHERE t.to_receiver_id = #{userId}
+        ORDER BY t.to_created_at DESC, t.to_id DESC
+    </select>
+    <!-- 보낸 제안 조회 -->
+    <select id="findSentOffers" resultType="com.fliq.fliq.trade.TradeOfferDTO">
+        <include refid="tradeOfferDetail"/>
+        WHERE t.to_sender_id = #{userId}
+        ORDER BY t.to_created_at DESC, t.to_id DESC
+    </select>
+    <!-- 제안 상세 조회 -->
+    <select id="findOfferDetail" resultType="com.fliq.fliq.trade.TradeOfferDTO">
+        <include refid="tradeOfferDetail"/>
+        WHERE t.to_id = #{offerId} AND (t.to_sender_id = #{userId} OR t.to_receiver_id = #{userId})
     </select>
 </mapper>
