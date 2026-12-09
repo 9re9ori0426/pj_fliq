@@ -203,6 +203,7 @@
         gap: 18px;
     }
 }
+
 .register-card {
     border-top: 1px solid var(--fliq-line);
     border-radius: 16px;
@@ -216,4 +217,40 @@
 .product-edit {
     max-width: 680px;
     margin: 0 auto;
+}
+
+/* 대표 이미지 아래의 문구가 비어 있으면 기존 입력칸 간격을 유지한다. */
+.register-image-status {
+    margin: 0;
+    color: var(--fliq-muted, #526477);
+    font-size: 14px;
+}
+
+.register-image-status:not(:empty) {
+    margin-bottom: 14px;
+}
+
+/* 사진 확인 중일 때만 문구 앞에 회전 아이콘을 붙인다. */
+.register-image-status.is-loading::before {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 8px;
+    border: 2px solid var(--fliq-line, #d9e0e5);
+    border-top-color: var(--fliq-blue, #245683);
+    border-radius: 50%;
+    vertical-align: -2px;
+    content: "";
+    animation: register-image-spin 700ms linear infinite;
+}
+
+@keyframes register-image-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 움직임 줄이기 설정에서는 문구와 아이콘을 표시하고 회전만 멈춘다. */
+@media (prefers-reduced-motion: reduce) {
+    .register-image-status.is-loading::before {
+        animation: none;
+    }
 }
