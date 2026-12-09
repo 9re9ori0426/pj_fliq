@@ -50,7 +50,7 @@ public class TradeOffersC extends HttpServlet {
 
             // 제안 상세 객체 / 당사자 여부 보냄
             request.setAttribute("offer", offer);
-            request.setAttribute("isTradeReceiver", offer.getTo_id() == userId);
+            request.setAttribute("isTradeReceiver", offer.getTo_receiver_id() == userId);
             request.setAttribute("content", "/trade/trade-offer-detail.jsp");
         }
 
@@ -58,7 +58,45 @@ public class TradeOffersC extends HttpServlet {
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        HttpSession session = request.getSession(false);
+        SignupDTO user = session ==  null ? null : (SignupDTO) session.getAttribute("user");
+        if (user == null) {
+            response.sendRedirect("login");
+            return;
+        }
 
+        long offerId;
+        try {
+            offerId = Long.parseLong(request.getParameter("offerId"));
+        }
+        catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "제안 번호를 확인해주세요.");
+            return;
+        }
+
+        String action = request.getParameter("action");
+        String nextStatus;
+
+        if ("accept".equals(action)) {
+            nextStatus = "ACCEPTED";
+        }
+        else if ("reject".equals(action)) {
+            nextStatus = "REJECTED";
+        }
+        else if ("withdraw".equals(action)) {
+            nextStatus = "WITHDRAWN";
+        }
+        else {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "지원하지 않는 요청입니다.");
+            return;
+        }
+
+        if (!TradeOfferDAO.resolveOffer(offerId, user.getU_id(), nextStatus)) {
+            response.sendError(HttpServletResponse.SC_CONFLICT, "이 제안을 처리할 수 없습니다.");
+            return;
+        }
+
+        response.sendRedirect("trade-offers?offerId=" + offerId);
     }
 
 }

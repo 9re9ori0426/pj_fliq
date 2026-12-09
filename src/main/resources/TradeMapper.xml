@@ -47,7 +47,7 @@
     </insert>
     <!-- 제안 한 건에 두 상품 정보와 두 회원 닉네임 조회 (공통) -->
     <sql id="tradeOfferDetail">
-        SELECT t.to_id, t.to_sender_id, t.to_receiver_id, t.to_status,
+        SELECT t.to_id, t.to_sender_id, t.to_receiver_id, t.to_status, t.to_target_product_id, t.to_offered_product_id,
                 target.p_title AS target_title, offered.p_title AS offered_title,
                 sender.u_nickname AS sender_nickname, receiver.u_nickname AS receiver_nickname,
                 CASE t.to_status
@@ -80,4 +80,24 @@
         <include refid="tradeOfferDetail"/>
         WHERE t.to_id = #{offerId} AND (t.to_sender_id = #{userId} OR t.to_receiver_id = #{userId})
     </select>
+    <update id="markTraded">
+        UPDATE product
+        SET p_sale_status = 'TRADED', p_updated_at = systimestamp
+        WHERE p_id = #{productId} AND p_users_id = #{ownerId} AND p_sale_type = 'SALE' AND p_sale_status = 'AVAILABLE'
+        <if test="isTargetProduct">
+            AND p_trade_ok = 'Y'
+        </if>
+    </update>
+    <update id="resolvePendingOffer">
+        UPDATE trade_offer
+        SET to_status = #{nextStatus}, to_resolved_at = systimestamp
+        WHERE to_id = #{offerId} AND to_status = 'PENDING'
+        AND ((#{nextStatus} IN ('ACCEPTED', 'REJECTED') AND to_receiver_id = #{userId})
+        OR (#{nextStatus} = 'WITHDRAWN' AND to_sender_id = #{userId}))
+    </update>
+    <update id="invalidatePendingOffers">
+        UPDATE trade_offer
+        SET to_status = 'INVALID', to_resolved_at = systimestamp
+        WHERE to_status = 'PENDING' AND (to_target_product_id = #{productId} OR to_offered_product_id = #{productId})
+    </update>
 </mapper>
