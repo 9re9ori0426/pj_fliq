@@ -94,7 +94,7 @@
                 </form>
                 <%--  교환 기능  --%>
                 <c:if test="${product.p_trade_ok eq 'Y'}">
-                    <a class="fliq-button" href="trade">교환하기</a>
+                    <a class="fliq-button" href="trade?targetProductId=${product.p_id}">교환하기</a>
                 </c:if>
             </c:if>
         </section>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tradeMapper">
+    <!-- userId로 상품 id랑 이름 조회 -->
+    <select id="findMyAvailableProducts" resultType="com.fliq.fliq.trade.TradeOfferDTO">
+        SELECT p_id, p_title
+        FROM product
+        WHERE p_users_id = #{userId} AND p_sale_type = 'SALE' AND p_sale_status = 'AVAILABLE'
+        ORDER BY p_created_at DESC, p_id DESC
+    </select>
+</mapper>

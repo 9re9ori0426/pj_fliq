@@ -15,6 +15,13 @@ public class SignupDAO {
             String u_password = request.getParameter("u_password");
             String u_nickname = request.getParameter("u_nickname");
 
+            // 비밀번호랑 비밀번호확인 입력 체크로직
+            String confirmation = request.getParameter("u_password_confirm");
+
+            if (u_password == null || u_password.isEmpty() || !u_password.equals(confirmation)) {
+                request.setAttribute("passwordError", "비밀번호가 일치하지 않습니다.");
+                return false;
+            }
             // 애초에 xml에서 users_seq.NEXTVAL로 생성해서 u_id는 넘겨줄필요가없음
             SignupDTO users = new SignupDTO(0, u_email, u_password, u_nickname);
 

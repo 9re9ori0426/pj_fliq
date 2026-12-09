@@ -130,6 +130,19 @@
                             <p id="bidMessage" role="alert"></p>
                         </form>
                     </c:if>
+                    <%-- 유효 입찰이 있는 진행 중 경매의 판매자에게 이 화면에서 바로 마감할 버튼을 보여준다. --%>
+                    <c:if test="${isAuctionSeller and auction.a_open eq 'Y' and auction.a_bid_count gt 0}">
+                        <form method="post" action="<c:url value='/auction-detail'/>"
+                              onsubmit="return confirm('정말 마감하시겠습니까?');">
+                            <input type="hidden" name="productId" value="${auction.p_id}">
+                            <input type="hidden" name="auctionCloseToken"
+                                   value="<c:out value='${sessionScope.auctionCloseToken}'/>">
+                            <button type="submit" class="fliq-button fliq-button--primary">경매 마감</button>
+                        </form>
+                    </c:if>
+                    <c:if test="${not empty auctionCloseError}">
+                        <p role="alert"><c:out value="${auctionCloseError}"/></p>
+                    </c:if>
                         <%--  로그인 되어있고 내 물건 아니고 구매가능이고 경매가 열려있을 때  --%>
                     <c:if test="${not empty sessionScope.user and sessionScope.user.u_id ne auction.p_users_id
                                   and auction.p_sale_status eq 'AVAILABLE' and auction.a_open eq 'Y'}">

@@ -113,6 +113,12 @@
     background: #fff;
 }
 
+.fliq-auth__field-error {
+    color: #aa3048;
+    font-size: 13px;
+    font-weight: 400;
+}
+
 .fliq-auth__hint {
     color: var(--auth-muted);
     font-size: 13px;
