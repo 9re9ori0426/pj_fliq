@@ -1,6 +1,7 @@
 
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<link rel="stylesheet" href="<c:url value='/css/auth.css'/>">
 <div class="fliq-auth">
     <div class="fliq-auth__shell">
         <aside class="fliq-auth__intro" aria-label="FLIQ 소개">
@@ -34,10 +35,10 @@
                 <button type="submit" class="fliq-button fliq-button--primary fliq-auth__submit">로그인</button>
             </form>
 
-            <p class="fliq-auth__footer">
-                아직 계정이 없나요?
-                <a href="sign-up">회원가입</a>
-            </p>
+            <div class="fliq-auth__footer">
+                <span>아직 계정이 없나요? <a href="<c:url value='/sign-up'/>">회원가입</a></span>
+                <span>아이디를 잊어버리셨나요? <a href="<c:url value='/find-id'/>">아이디 찾기</a></span>
+            </div>
         </section>
     </div>
 </div>

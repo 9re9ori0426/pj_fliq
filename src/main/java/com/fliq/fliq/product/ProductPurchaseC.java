@@ -9,7 +9,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
-import java.util.UUID;
 
 @WebServlet("/product-purchase")
 public class ProductPurchaseC extends HttpServlet {
@@ -50,12 +49,7 @@ public class ProductPurchaseC extends HttpServlet {
             return;
         }
 
-        // 기존 상품 관리와 같은 방식으로 구매 폼의 요청 확인값을 저장한다.
-        if (session.getAttribute("purchaseToken") == null) {
-            session.setAttribute("purchaseToken", UUID.randomUUID().toString());
-        }
-
-        // 구매 확인 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+        // 결제 화면으로 이동하기 전 상품의 구매 확인 화면을 보여주는 로직
         request.setAttribute("content", "/views/purchase.jsp");
         request.setAttribute("pageCss", "/css/product-detail.css?ui=3");
         request.getRequestDispatcher("/index.jsp").forward(request, response);
@@ -102,6 +96,7 @@ public class ProductPurchaseC extends HttpServlet {
             return;
         }
 
-        response.sendRedirect(request.getContextPath() + "/my-products?tab=purchases");
+        // 결제하기로 주문이 확정되면 메인 화면으로 이동해주는 로직
+        response.sendRedirect(request.getContextPath() + "/home");
     }
 }

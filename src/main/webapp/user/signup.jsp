@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<link rel="stylesheet" href="<c:url value='/css/auth.css'/>">
 <div class="fliq-auth">
     <div class="fliq-auth__shell">
         <aside class="fliq-auth__intro" aria-label="FLIQ 소개">
@@ -20,19 +21,28 @@
             <form class="fliq-auth__form" action="${pageContext.request.contextPath}/sign-up" method="post">
                 <label class="fliq-auth__field">
                     이메일
-                    <input type="text" name="u_email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+                    <input type="text" name="u_email" inputmode="email" autocomplete="email"
+                           value="<c:out value='${param.u_email}'/>" placeholder="name@example.com"
+                           aria-describedby="signup-email-error">
+                    <small id="signup-email-error" class="fliq-auth__field-error"
+                           aria-live="polite"><c:out value="${emailError}"/></small>
                 </label>
 
                 <label class="fliq-auth__field">
                     닉네임
-                    <input type="text" name="u_nickname" autocomplete="nickname" aria-describedby="auth-nickname-hint">
+                    <input type="text" name="u_nickname" autocomplete="nickname"
+                           value="<c:out value='${param.u_nickname}'/>"
+                           aria-describedby="auth-nickname-hint signup-nickname-error">
                     <small id="auth-nickname-hint" class="fliq-auth__hint">가입 후 로그인할 때 이 닉네임을 사용해요.</small>
+                    <small id="signup-nickname-error" class="fliq-auth__field-error"
+                           aria-live="polite"><c:out value="${nicknameError}"/></small>
                 </label>
 
                 <label class="fliq-auth__field">
                     비밀번호
                     <input id="signup-password" type="password" name="u_password"
-                           autocomplete="new-password" required>
+                           autocomplete="new-password" aria-describedby="signup-password-length-error" required>
+                    <small id="signup-password-length-error" class="fliq-auth__field-error" aria-live="polite"></small>
                 </label>
                 <label class="fliq-auth__field">
                     비밀번호 확인
@@ -58,21 +68,31 @@
     (() => {
         const password = document.getElementById("signup-password");
         const confirmation = document.getElementById("signup-password-confirm");
-        const error = document.getElementById("signup-password-error");
+        const confirmationError = document.getElementById("signup-password-error");
+        const form = confirmation.form;
+        form.noValidate = true;
 
-        // 비밀번호와 비밀번호확인 입력창이 서로 다를경우
-        function checkPasswords() {
+        const rules = [
+            [form.elements.u_email, "signup-email-error", "이메일은 최소 8자 입력해 주세요."],
+            [form.elements.u_nickname, "signup-nickname-error", "닉네임은 최소 8자 입력해 주세요."],
+            [password, "signup-password-length-error", "비밀번호는 최소 8자 입력해 주세요."]
+        ];
+
+        form.addEventListener("submit", (event) => {
+            const invalidFields = rules.filter(([field, errorId, message]) => {
+                const value = field === password ? field.value : field.value.trim();
+                const tooShort = Array.from(value).length < 8;
+                document.getElementById(errorId).textContent = tooShort ? message : "";
+                return tooShort;
+            });
+
             const matches = password.value === confirmation.value;
-            error.textContent = confirmation.value && !matches
-                ? "비밀번호가 일치하지 않습니다."
-                : "";
-            return matches;
-        }
+            confirmationError.textContent = matches ? "" : "비밀번호가 일치하지 않습니다.";
 
-        confirmation.form.addEventListener("submit", (event) => {
-            if (!checkPasswords()) {
+            if (invalidFields.length || !matches) {
                 event.preventDefault();
-                confirmation.focus();
+                const firstInvalid = invalidFields.length ? invalidFields[0][0] : confirmation;
+                firstInvalid.focus();
             }
         });
     })();

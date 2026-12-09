@@ -16,14 +16,12 @@
         <p class="sale-detail__price">
             <fmt:formatNumber value="${product.p_sale_price}" pattern="#,##0"/><span>원</span>
         </p>
-        <p class="purchase-confirmation__method">구매 방식 · 테스트 결제</p>
+        <p class="purchase-confirmation__method">일반판매</p>
 
-        <form method="post" action="<c:url value='/product-purchase'/>">
-            <%-- 확인 화면에서 본 상품과 가격을 구매 요청에 전달한다. --%>
-            <input type="hidden" name="productId" value="${product.p_id}">
-            <input type="hidden" name="price" value="${product.p_sale_price}">
-            <input type="hidden" name="token" value="${sessionScope.purchaseToken}">
-            <button type="submit" class="fliq-button fliq-button--primary">구매 완료</button>
-        </form>
+        <%-- 일반판매 구매 확인을 공통 결제 화면으로 연결해주는 로직 --%>
+        <c:url var="payUrl" value="/pay">
+            <c:param name="productId" value="${product.p_id}"/>
+        </c:url>
+        <a class="fliq-button fliq-button--primary" href="${payUrl}">결제 화면으로</a>
     </section>
 </section>

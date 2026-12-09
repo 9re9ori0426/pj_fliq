@@ -56,7 +56,7 @@
         </nav>
     </header>
 
-    <jsp:include page="/WEB-INF/main-content.jsp" />
+    <jsp:include page="/main-content.jsp" />
 
     <footer class="fliq-footer">
         <div class="fliq-footer__inner">
