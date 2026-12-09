@@ -18,4 +18,5 @@ public class OrderDTO {
    private String purchase_date;
    // 구매 목록에서 완료 주문과 낙찰 항목을 구분한다.
    private String entry_type;
+   private Long trade_offer_id;
 }

@@ -6,6 +6,7 @@ update users set U_PASSWORD = 'user1pw' where U_NICKNAME = 'user1';
 insert into USERS values (USERS_SEQ.nextval, 'user2@fliq.com', 'user2password', 'user2');
 update USERS set U_PASSWORD = 'user2pw' where U_NICKNAME = 'user2';
 insert into USERS values (USERS_SEQ.nextval, 'user3@fliq.com', 'user3password', 'user3');
+update USERS set U_PASSWORD = 'user3pw' where U_NICKNAME = 'user3';
 
 -- CATEGORY 테이블 Sample Data
 insert into CATEGORY values (CATEGORY_SEQ.nextval, 'category1');

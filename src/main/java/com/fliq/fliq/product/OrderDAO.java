@@ -18,6 +18,7 @@ public class OrderDAO {
                 ss.rollback();
                 return false;
             }
+                ss.update("tradeMapper.invalidatePendingOffers", order.getO_product_id());
                 // 두작업이 모두 성공 했을떄 저장이 확정
                 ss.commit();
             return true;

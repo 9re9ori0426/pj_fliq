@@ -45,6 +45,10 @@ public class ProductDetailDAO {
         try (SqlSession ss = MyBatisDB.connect()) {
             // 상품 번호와 회원 번호가 일치해 한 행이 변경됐을 때만 저장한다.
             if (ss.update(statement, product) == 1) {
+                if (delete) {
+                    ss.update("tradeMapper.invalidatePendingOffers", product.getP_id());
+                }
+
                 ss.commit();
                 return true;
             }

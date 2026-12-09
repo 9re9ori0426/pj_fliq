@@ -16,11 +16,11 @@
             <input type="hidden" value="${offer.to_id}" name="offerId">
             <c:choose>
                 <c:when test="${isTradeReceiver}">
-                    <button type="submit" name="action" value="accept" disabled>수락</button>
-                    <button type="submit" name="action" value="reject" disabled>거절</button>
+                    <button type="submit" name="action" value="accept">수락</button>
+                    <button type="submit" name="action" value="reject">거절</button>
                 </c:when>
                 <c:otherwise>
-                    <button type="submit" name="action" value="withdraw" disabled>수락</button>
+                    <button type="submit" name="action" value="withdraw">철회</button>
                 </c:otherwise>
             </c:choose>
         </form>

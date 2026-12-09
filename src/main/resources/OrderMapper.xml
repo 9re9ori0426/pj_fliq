@@ -24,39 +24,52 @@
     <!-- 완료 주문과 낙찰 상품을 구매 목록에 함께 표시한다. -->
     <select id="findMyPurchases" resultType="com.fliq.fliq.product.OrderDTO">
         SELECT history.o_id, history.o_product_id, history.p_title,
-        history.o_total_amount, history.pi_storage, history.entry_type,
+        history.o_total_amount, history.pi_storage, history.entry_type, history.trade_offer_id,
         <!-- 구매일과 낙찰일을 한국 시각으로 표시한다. -->
         TO_CHAR(history.event_at AT TIME ZONE 'Asia/Seoul', 'YYYY.MM.DD') AS purchase_date
         FROM (
-            <!-- 로그인한 사용자의 완료 주문을 조회한다. -->
-            SELECT o.o_id, o.o_product_id, p.p_title, o.o_total_amount, i.pi_storage,
-            'ORDER' AS entry_type, o.o_completed_at AS event_at
-            FROM orders o
-            JOIN product p ON p.p_id = o.o_product_id
-            LEFT JOIN product_image i ON i.pi_product_id = p.p_id
-            WHERE o.o_buyer_id = #{buyerId}
+        <!-- 로그인한 사용자의 완료 주문을 조회한다. -->
+        SELECT o.o_id, o.o_product_id, p.p_title, o.o_total_amount, i.pi_storage,
+        'ORDER' AS entry_type, o.o_completed_at AS event_at, CAST(NULL AS NUMBER) AS trade_offer_id
+        FROM orders o
+        JOIN product p ON p.p_id = o.o_product_id
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        WHERE o.o_buyer_id = #{buyerId}
 
-            <!-- 구매가 완료되기 전의 낙찰 상품도 목록에 포함한다. -->
-            UNION ALL
+        <!-- 구매가 완료되기 전의 낙찰 상품도 목록에 포함한다. -->
+        UNION ALL
 
-            <!-- 낙찰 항목에는 주문 번호가 없고, 저장된 입찰 금액을 낙찰가로 사용한다. -->
-            SELECT CAST(NULL AS NUMBER) AS o_id, a.a_product_id AS o_product_id,
-            p.p_title, b.b_amount AS o_total_amount, i.pi_storage,
-            'WIN' AS entry_type, a.a_closed_at AS event_at
-            FROM auction a
-            JOIN bid b ON b.b_auction_id = a.a_id AND b.b_id = a.a_winning_bid_id
-            JOIN product p ON p.p_id = a.a_product_id
-            LEFT JOIN product_image i ON i.pi_product_id = p.p_id
-            <!-- 로그인한 사용자가 낙찰자로 확정된 경매만 조회한다. -->
-            WHERE a.a_status = 'WON'
-            AND b.b_bidder_id = #{buyerId}
-            <!-- 삭제된 경매 상품은 낙찰 목록에서 제외한다. -->
-            AND p.p_sale_status != 'DELETED'
-            <!-- 같은 구매자의 완료 주문이 있으면 주문 항목만 표시한다. -->
-            AND NOT EXISTS (
-                SELECT 1 FROM orders o
-                WHERE o.o_product_id = a.a_product_id AND o.o_buyer_id = b.b_bidder_id
-            )
+        <!-- 낙찰 항목에는 주문 번호가 없고, 저장된 입찰 금액을 낙찰가로 사용한다. -->
+        SELECT CAST(NULL AS NUMBER) AS o_id, a.a_product_id AS o_product_id,
+        p.p_title, b.b_amount AS o_total_amount, i.pi_storage,
+        'WIN' AS entry_type, a.a_closed_at AS event_at, CAST(NULL AS NUMBER) AS trade_offer_id
+        FROM auction a
+        JOIN bid b ON b.b_auction_id = a.a_id AND b.b_id = a.a_winning_bid_id
+        JOIN product p ON p.p_id = a.a_product_id
+        LEFT JOIN product_image i ON i.pi_product_id = p.p_id
+        <!-- 로그인한 사용자가 낙찰자로 확정된 경매만 조회한다. -->
+        WHERE a.a_status = 'WON'
+        AND b.b_bidder_id = #{buyerId}
+        <!-- 삭제된 경매 상품은 낙찰 목록에서 제외한다. -->
+        AND p.p_sale_status != 'DELETED'
+        <!-- 같은 구매자의 완료 주문이 있으면 주문 항목만 표시한다. -->
+        AND NOT EXISTS (
+        SELECT 1 FROM orders o
+        WHERE o.o_product_id = a.a_product_id AND o.o_buyer_id = b.b_bidder_id
+        )
+
+        UNION ALL
+
+        SELECT CAST(NULL AS NUMBER) AS o_id, p.p_id AS o_product_id, p.p_title,
+        CAST(NULL AS NUMBER) AS o_total_amount, pi.pi_storage, 'TRADE' AS entry_type,
+        t.to_resolved_at AS event_at, t.to_id AS trade_offer_id
+        FROM trade_offer t
+        JOIN product p ON p.p_id = CASE
+        WHEN t.to_sender_id = #{buyerId} THEN t.to_target_product_id
+        ELSE t.to_offered_product_id
+        END
+        LEFT JOIN product_image pi ON pi.pi_product_id = p.p_id
+        WHERE t.to_status = 'ACCEPTED' AND (t.to_sender_id = #{buyerId} OR t.to_receiver_id = #{buyerId})
         ) history
         <!-- 구매 완료 시각과 경매 마감 시각을 기준으로 최신 항목부터 정렬한다. -->
         ORDER BY history.event_at DESC, history.o_id DESC NULLS LAST, history.o_product_id DESC
