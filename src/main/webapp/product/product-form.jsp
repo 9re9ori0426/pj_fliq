@@ -31,7 +31,10 @@
                                accept="image/jpeg,image/png">
                     </label>
 
-                    <%-- 사진을 선택하면 JS에서 이 이미지의 미리보기를 표시한다. --%>
+                    <%-- 사진 확인 상태가 바뀌면 스크린 리더에도 알린다. --%>
+                    <p id="product-image-status" class="register-image-status" role="status"></p>
+
+                    <%-- 사진을 읽은 뒤 JS에서 미리보기를 표시한다. --%>
                     <img id="product-image-preview" class="register-image"
                          alt="선택한 상품 사진" hidden>
 
@@ -66,15 +69,14 @@
                                 <input type="radio" name="productType" value="SALE" checked>
                                 일반판매
                             </label>
-
-                            <%-- 경매 등록 기능 연결 --%>
                             <label>
                                 <input type="radio" name="productType" value="AUCTION">
                                 경매
                             </label>
                         </div>
                     </fieldset>
-                    <%-- 경매시작가와 경매기간을 사용자가 입력하게끔 일반상품일때는 보이지않음 --%>
+
+                    <%-- 경매를 선택하면 JS에서 시작가와 기간을 표시하고 입력을 활성화한다. --%>
                     <div id="registerAuctionFields" hidden>
                         <label class="register-field">
                             경매 시작가 (원)
@@ -92,26 +94,27 @@
                             </select>
                         </label>
                     </div>
-                    <div id="registerSaleFields">
-                    <label class="register-field">
-                        판매가 (원)
-                        <input type="number" name="price" min="0" max="9999999999"
-                               step="1" required value="<c:out value='${param.price}'/>">
-                    </label>
 
-                    <fieldset class="register-choice">
-                        <legend>교환 여부</legend>
-                        <div class="register-options">
-                            <label>
-                                <input type="radio" name="trade" value="Y" checked>
-                                교환 허용
-                            </label>
-                            <label>
-                                <input type="radio" name="trade" value="N">
-                                교환 불가
-                            </label>
-                        </div>
-                    </fieldset>
+                    <div id="registerSaleFields">
+                        <label class="register-field">
+                            판매가 (원)
+                            <input type="number" name="price" min="0" max="9999999999"
+                                   step="1" required value="<c:out value='${param.price}'/>">
+                        </label>
+
+                        <fieldset class="register-choice">
+                            <legend>교환 여부</legend>
+                            <div class="register-options">
+                                <label>
+                                    <input type="radio" name="trade" value="Y" checked>
+                                    교환 허용
+                                </label>
+                                <label>
+                                    <input type="radio" name="trade" value="N">
+                                    교환 불가
+                                </label>
+                            </div>
+                        </fieldset>
                     </div>
                 </div>
 
@@ -124,5 +127,5 @@
     </section>
 </div>
 
-<%-- 현재 프로젝트의 상품 사진 미리보기 스크립트를 불러온다. --%>
-<script src="${pageContext.request.contextPath}/product-reg/proudct-form.js"></script>
+<%-- preview 값을 바꿔 브라우저가 수정한 JS를 다시 불러오게 한다. --%>
+<script src="${pageContext.request.contextPath}/product-reg/proudct-form.js?preview=2"></script>

@@ -23,7 +23,7 @@
             <form class="fliq-auth__form" action="login" method="post">
                 <label class="fliq-auth__field">
                     닉네임
-                    <input type="text" name="u_nickname" autocomplete="username" placeholder="가입한 닉네임">
+                    <input type="text" name="u_nickname" autocomplete="username" placeholde r="가입한 닉네임">
                 </label>
 
                 <label class="fliq-auth__field">
