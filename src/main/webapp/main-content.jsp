@@ -10,8 +10,8 @@
         </section>
     </c:if>
 
-    <%-- 상품 목록과 경매 목록에서 판매 방식 탭을 표시한다. --%>
-    <c:if test="${empty content or content eq '/auction/auction.jsp'}">
+    <%-- 판매방식 탭 경매, 입찰, 나의 상품페이지에서 숨기기  --%>
+        <c:if test="${not requestScope.myProducts and (empty content or content eq '/auction/auction.jsp')}">
         <nav class="fliq-filters" aria-label="판매 방식">
             <a id="filter-all" class="fliq-button"
                href="<c:url value='/home'/>#product-list"

@@ -77,7 +77,8 @@
 
 .chat-room-list {
     display: grid;
-    gap: 10px;
+    margin-top : 12px;
+    gap: 14px;
 }
 
 /* 사진과 상품 정보, 대화 열기 문구를 한 번에 클릭할 수 있게 한다. */

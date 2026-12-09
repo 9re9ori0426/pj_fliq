@@ -17,9 +17,8 @@ public class LoginC extends HttpServlet {
         if (SignupDAO.loginCheck(request)) {
             response.sendRedirect(request.getContextPath() + "/home");
         } else {
-            // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
+            // 로그인 화면을 공통 레이아웃에 넘기기
             request.setAttribute("content", "/user/login.jsp");
-            request.setAttribute("pageCss", "/css/auth.css");
             request.getRequestDispatcher("/index.jsp").forward(request, response);
         }
     }
@@ -30,7 +29,7 @@ public class LoginC extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        // 로그아웃 요청이면 여기서 처리하고 종료한다.
+        // 로그아웃 요청이면 여기서 처리하고 종료
         if ("logout".equals(request.getParameter("action"))) {
             SignupDAO.logout(request);
             response.sendRedirect(request.getContextPath() + "/home");
@@ -40,13 +39,11 @@ public class LoginC extends HttpServlet {
         SignupDAO.login(request);
 
         if (SignupDAO.loginCheck(request)) {
-            // 성공하면 홈으로 이동한다.
+            // 성공하면 홈으로 이동
             response.sendRedirect(request.getContextPath() + "/home");
         } else {
             // 실패하면 DAO가 담은 msg와 함께 로그인 폼을 다시 보여줌
-            // 본문과 전용 스타일을 공통 레이아웃에 넘긴다.
             request.setAttribute("content", "/user/login.jsp");
-            request.setAttribute("pageCss", "/css/auth.css");
             request.getRequestDispatcher("/index.jsp").forward(request, response);
         }
     }

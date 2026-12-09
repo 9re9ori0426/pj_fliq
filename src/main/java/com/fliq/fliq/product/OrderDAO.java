@@ -25,6 +25,17 @@ public class OrderDAO {
         }
     }
 
+    // 결제 화면에 표시할 구매 가능 상품과 확정 금액을 조회해주는 로직
+    public static OrderDTO findPurchasable(long productId, long buyerId) throws IOException {
+        OrderDTO key = new OrderDTO();
+        key.setO_product_id(productId);
+        key.setO_buyer_id(buyerId);
+
+        try (SqlSession ss = MyBatisDB.connect()) {
+            return ss.selectOne("orderMapper.findPurchasable", key);
+        }
+    }
+
     public static List<OrderDTO> findMyPurchase(long buyerId) throws IOException {
         // 조회가 끝나거나 예외가 나면 세션을 닫는다.
         try (SqlSession ss = MyBatisDB.connect()) {

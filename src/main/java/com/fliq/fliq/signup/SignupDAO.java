@@ -5,13 +5,15 @@ import org.apache.ibatis.session.SqlSession;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import java.io.IOException;
+import java.util.Locale;
 
 public class SignupDAO {
 
     // 기존 SignupC의 SignupDAO.addUser(request) 호출 방식을 유지한다.
     public static boolean addUser(HttpServletRequest request) {
         try (SqlSession sqlS = MyBatisDB.connect()) {
-            String u_email = request.getParameter("u_email");
+            String u_email = normalizeEmail(request.getParameter("u_email"));
             String u_password = request.getParameter("u_password");
             String u_nickname = request.getParameter("u_nickname");
 
@@ -22,6 +24,20 @@ public class SignupDAO {
                 request.setAttribute("passwordError", "비밀번호가 일치하지 않습니다.");
                 return false;
             }
+
+            u_nickname = u_nickname == null ? "" : u_nickname.trim();
+            int emailCount = sqlS.selectOne("fliqSql.countUserByEmail", u_email);
+            int nicknameCount = sqlS.selectOne("fliqSql.countUserByNickname", u_nickname);
+            if (emailCount > 0) {
+                request.setAttribute("emailError", "이미 존재하는 이메일입니다.");
+            }
+            if (nicknameCount > 0) {
+                request.setAttribute("nicknameError", "이미 존재하는 닉네임입니다.");
+            }
+            if (emailCount > 0 || nicknameCount > 0) {
+                return false;
+            }
+
             // 애초에 xml에서 users_seq.NEXTVAL로 생성해서 u_id는 넘겨줄필요가없음
             SignupDTO users = new SignupDTO(0, u_email, u_password, u_nickname);
 
@@ -38,6 +54,24 @@ public class SignupDAO {
 
         }
         return false;
+    }
+
+    public static void findLoginNicknameByEmail(HttpServletRequest request) throws IOException {
+        String email = normalizeEmail(request.getParameter("u_email"));
+        String nickname;
+        try (SqlSession sqlS = MyBatisDB.connect()) {
+            nickname = sqlS.selectOne("fliqSql.findLoginNicknameByEmail", email);
+        }
+
+        if (nickname == null) {
+            request.setAttribute("msg", "존재하지 않는 이메일입니다.");
+        } else {
+            request.setAttribute("foundId", nickname);
+        }
+    }
+
+    private static String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 
     public static boolean loginCheck(HttpServletRequest request) {
