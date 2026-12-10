@@ -36,11 +36,14 @@
                 <input type="hidden" value="${offer.to_id}" name="offerId">
                 <c:choose>
                     <c:when test="${isTradeReceiver}">
-                        <button class="fliq-button fliq-button--primary" type="submit" name="action" value="accept">수락</button>
-                        <button class="fliq-button" type="submit" name="action" value="reject">거절</button>
+                        <button class="fliq-button fliq-button--primary" type="submit" name="action" value="accept"
+                                onclick="return confirm('교환을 수락하시겠습니다?');">수락</button>
+                        <button class="fliq-button" type="submit" name="action" value="reject"
+                                onclick="return confirm('교환을 거절하시겠습니다?');">거절</button>
                     </c:when>
                     <c:otherwise>
-                        <button class="fliq-button trade-button--danger" type="submit" name="action" value="withdraw">철회</button>
+                        <button class="fliq-button trade-button--danger" type="submit" name="action" value="withdraw"
+                                onclick="return confirm('교환을 철회하시겠습니다?');">철회</button>
                     </c:otherwise>
                 </c:choose>
             </form>
