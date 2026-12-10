@@ -23,4 +23,6 @@ public class TradeOfferDTO {
     private String sender_nickname;     // 제안자
     private String receiver_nickname;   // 교환자
     private String status_label;    // 교환 상태
+    private String target_image;
+    private String offered_image;
 }

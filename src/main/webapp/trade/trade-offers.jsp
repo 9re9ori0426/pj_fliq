@@ -1,4 +1,5 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <%-- 제안 상세에서 돌아올 때 받은 제안과 보낸 제안 중 같은 목록을 연다. --%>
@@ -47,8 +48,32 @@
                                         </span>
                                     </div>
                                     <dl class="trade-offer__products">
-                                        <div><dt>내가 줄 상품</dt><dd><c:out value="${received ? item.target_title : item.offered_title}"/></dd></div>
-                                        <div><dt>내가 받을 상품</dt><dd><c:out value="${received ? item.offered_title : item.target_title}"/></dd></div>
+                                        <c:forEach var="side" begin="0" end="1">
+                                            <%-- 첫번쨰는 줄 상품, 두번째는 받을 상품 --%>
+                                            <c:set value="${side eq 0}" var="giving"/>
+                                            <%-- 어떤 이미지 선택 --%>
+                                            <c:set value="${giving eq received}" var="isTarget"/>
+                                            <c:set value="${isTarget ? item.target_image : item.offered_image}" var="photoUrl"/>
+                                            <%-- 이미지 유무 확인 --%>
+                                            <c:if test="${not empty photoUrl and not fn:startsWith(photoUrl, 'https://')}">
+                                                <c:url value="${photoUrl}" var="photoUrl"/>
+                                            </c:if>
+
+                                            <div class="trade-offer__product">
+                                                <dt>${giving ? '내가 줄 상품' : '내가 받을 상품'}</dt>
+                                                <dd class="trade-offer__product-title">
+                                                    <c:out value="${isTarget ? item.target_title : item.offered_title}"/>
+                                                </dd>
+                                                <dd class="trade-thumb trade-thumb--list">
+                                                    <c:choose>
+                                                        <c:when test="${empty photoUrl}">사진 없음</c:when>
+                                                        <c:otherwise>
+                                                            <img src="${photoUrl}" alt="">
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </dd>
+                                            </div>
+                                        </c:forEach>
                                     </dl>
                                     <span class="trade-offer__link">상세 보기 <span aria-hidden="true">›</span></span>
                                 </a>
