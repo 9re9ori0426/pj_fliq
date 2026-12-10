@@ -6,7 +6,6 @@
 <section class="trade-page" aria-labelledby="trade-title">
     <header class="trade-heading">
         <h1 id="trade-title">물물교환 제안함</h1>
-        <p>받거나 보낸 제안을 열어 상품과 처리 상태를 확인하세요.</p>
     </header>
 
     <nav class="trade-tabs" aria-label="교환 제안 목록">

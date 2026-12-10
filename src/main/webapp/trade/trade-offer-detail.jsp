@@ -10,7 +10,6 @@
     <header class="trade-heading trade-heading--status">
         <div>
             <h1 id="trade-title">물물교환 제안 상세</h1>
-            <p>거래 상대 <strong><c:out value="${isTradeReceiver ? offer.sender_nickname : offer.receiver_nickname}"/>님</strong></p>
         </div>
         <span class="trade-status" data-status="<c:out value='${offer.to_status}'/>">
             <c:out value="${offer.status_label}"/>
@@ -37,11 +36,11 @@
                 <input type="hidden" value="${offer.to_id}" name="offerId">
                 <c:choose>
                     <c:when test="${isTradeReceiver}">
-                        <button class="fliq-button" type="submit" name="action" value="reject">제안 거절</button>
-                        <button class="fliq-button fliq-button--primary" type="submit" name="action" value="accept">제안 수락</button>
+                        <button class="fliq-button fliq-button--primary" type="submit" name="action" value="accept">수락</button>
+                        <button class="fliq-button" type="submit" name="action" value="reject">거절</button>
                     </c:when>
                     <c:otherwise>
-                        <button class="fliq-button trade-button--danger" type="submit" name="action" value="withdraw">제안 철회</button>
+                        <button class="fliq-button trade-button--danger" type="submit" name="action" value="withdraw">철회</button>
                     </c:otherwise>
                 </c:choose>
             </form>
