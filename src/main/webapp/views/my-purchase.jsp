@@ -13,11 +13,17 @@
         <c:otherwise>
             <div class="purchase-history__list">
                 <c:forEach var="order" items="${orders}">
-                    <%-- 낙찰 항목을 결제 화면으로, 완료 주문을 주문 상세로 연결해주는 로직 --%>
+                    <%-- 낙찰 항목은 경매 상세로, 완료 주문은 주문 상세로 연결한다. --%>
                     <c:set var="auctionWin" value="${order.entry_type eq 'WIN'}"/>
+                    <c:set value="${order.entry_type eq 'TRADE'}" var="tradeEntry"/>
                     <c:choose>
+                        <c:when test="${tradeEntry}">
+                            <c:url value="/trade-offers" var="detailUrl">
+                                <c:param value="${order.trade_offer_id}" name="offerId"/>
+                            </c:url>
+                        </c:when>
                         <c:when test="${auctionWin}">
-                            <c:url var="detailUrl" value="/pay">
+                            <c:url var="detailUrl" value="/auction-detail">
                                 <c:param name="productId" value="${order.o_product_id}"/>
                             </c:url>
                         </c:when>
@@ -32,17 +38,21 @@
                     <article class="purchase-row">
                         <header class="purchase-row__header">
                             <div>
-                                <%-- 목록에 낙찰일 또는 구매일을 표시한다. --%>
-                                <strong><c:out value="${order.purchase_date}"/> ${auctionWin ? '낙찰' : '구매'}</strong>
-                                <%-- 주문 번호는 완료 주문에만 표시한다. --%>
-                                <c:if test="${not auctionWin}">
+                                    <%-- 목록에 낙찰일 또는 구매일을 표시한다. --%>
+                                <strong>
+                                    <c:out value="${order.purchase_date}"/> ${tradeEntry ? '교환' : (auctionWin ? '낙찰' : '구매')}
+                                </strong>
+                                    <%-- 주문 번호는 완료 주문에만 표시한다. --%>
+                                <c:if test="${order.entry_type eq 'ORDER'}">
                                     <div class="purchase-row__number">
                                         주문 번호 <c:out value="${order.o_id}"/>
                                     </div>
                                 </c:if>
                             </div>
-                            <%-- 거래 단계에 맞춰 낙찰 또는 구매 확정을 표시한다. --%>
-                            <span class="purchase-row__status">${auctionWin ? '낙찰' : '구매 확정'}</span>
+                                <%-- 거래 단계에 맞춰 낙찰 또는 구매 확정을 표시한다. --%>
+                            <span class="purchase-row__status">
+                                    ${tradeEntry ? '교환완료' : (auctionWin ? '낙찰' : '구매 확정')}
+                            </span>
                         </header>
 
                         <div class="purchase-row__body">
@@ -68,16 +78,18 @@
 
                             <div class="purchase-row__info">
                                 <h3><c:out value="${order.p_title}"/></h3>
-                                <p class="purchase-row__amount">
-                                    <fmt:formatNumber value="${order.o_total_amount}"
-                                                      pattern="#,##0"/>원
-                                </p>
+                                <c:if test="${not tradeEntry}">
+                                    <p class="purchase-row__amount">
+                                        <fmt:formatNumber value="${order.o_total_amount}" pattern="#,##0"/>원
+                                    </p>
+                                </c:if>
                             </div>
 
-                            <%-- 낙찰 항목에 결제하기를, 완료 주문에 주문 상세 보기를 표시해주는 로직 --%>
+                                <%-- 연결할 상세 화면에 맞춰 링크 문구를 표시한다. --%>
                             <footer class="purchase-row__footer">
                                 <a class="purchase-row__link" href="${detailUrl}">
-                                    ${auctionWin ? '결제하기' : '주문 상세 보기'} <span aria-hidden="true">›</span>
+                                        ${tradeEntry ? '교환 상세 보기' : (auctionWin ? '경매 상세 보기' : '주문 상세 보기')}
+                                        <span aria-hidden="true">›</span>
                                 </a>
                             </footer>
                         </div>

@@ -109,4 +109,56 @@ public class TradeOfferDAO {
             return ss.selectOne("tradeMapper.findOfferDetail", params);
         }
     }
+
+    private static int markTraded(SqlSession ss, TradeOfferDTO offer, long productId) {
+        boolean isTargetProduct = productId == offer.getTo_target_product_id();
+        Map<String, Object> params = new HashMap<>();
+        params.put("productId", productId);
+        params.put("ownerId", isTargetProduct ? offer.getTo_receiver_id() : offer.getTo_sender_id());
+        params.put("isTargetProduct", isTargetProduct);
+
+        return ss.update("tradeMapper.markTraded", params);
+    }
+
+    public static boolean resolveOffer(long offerId, long userId, String nextStatus) throws IOException {
+        Map<String, Object> params = new HashMap<>();
+        params.put("offerId", offerId);
+        params.put("userId", userId);
+        params.put("nextStatus", nextStatus);
+
+        try (SqlSession ss = MyBatisDB.connect()) {
+            TradeOfferDTO acceptedOffer = null;
+
+            if ("ACCEPTED".equals(nextStatus)) {
+                acceptedOffer = ss.selectOne("tradeMapper.findOfferDetail", params);
+                if (acceptedOffer == null
+                        || acceptedOffer.getTo_receiver_id() != userId
+                        || !"PENDING".equals(acceptedOffer.getTo_status())) {
+                    return false;
+                }
+
+                long targetId = acceptedOffer.getTo_target_product_id();
+                long offeredId = acceptedOffer.getTo_offered_product_id();
+
+                if (markTraded(ss, acceptedOffer, Math.min(targetId, offeredId)) != 1
+                        || markTraded(ss, acceptedOffer, Math.max(targetId, offeredId)) != 1) {
+                    ss.rollback();
+                    return false;
+                }
+            }
+
+            if (ss.update("tradeMapper.resolvePendingOffer",  params) != 1) {
+                ss.rollback();
+                return false;
+            }
+
+            if (acceptedOffer != null) {
+                ss.update("tradeMapper.invalidatePendingOffers", acceptedOffer.getTo_target_product_id());
+                ss.update("tradeMapper.invalidatePendingOffers", acceptedOffer.getTo_offered_product_id());
+            }
+
+            ss.commit();
+            return true;
+        }
+    }
 }
