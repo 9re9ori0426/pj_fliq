@@ -12,6 +12,7 @@
     --fliq-panel-shadow: 0 2px 6px rgba(29, 43, 36, 0.04);
     --fliq-layout-width: 1320px;
     --fliq-layout-gutter: 32px;
+
     /* 화면이 본문보다 넓을 때 헤더와 푸터의 안쪽 여백에 바깥 여백을 더한다. */
     --fliq-shell-inset: max(
             var(--fliq-layout-gutter),
@@ -48,7 +49,7 @@
     color: var(--fliq-ink);
 }
 
-/* 설명은 텍스트 링크로, 거래를 시작하는 버튼은 넓게 표시한다. */
+/* 상품 설명 링크를 밑줄이 있는 텍스트로 표시한다. */
 .sale-detail__summary .sale-detail__description-link {
     min-height: 40px;
     padding-inline: 0;
@@ -59,6 +60,9 @@
     text-underline-offset: 4px;
 }
 
+/* 일반판매 상세의 거래 버튼 크기를 맞춘다. */
+/* >는 상세 정보 영역 바로 아래에 있는 구매·교환 버튼을 선택한다. */
+.sale-detail--listing .sale-detail__summary > .fliq-button,
 .sale-detail__summary .sale-detail__buy,
 .sale-detail__summary form .fliq-button {
     width: 100%;
