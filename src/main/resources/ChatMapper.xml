@@ -35,13 +35,21 @@
         FROM bid
         GROUP BY b_auction_id
         ) highest ON highest.b_auction_id = a.a_id
+        <if test="roomId == null">
+            LEFT JOIN (
+                SELECT cm_chat_room_id, MAX(cm_created_at) AS last_sent_at
+                FROM chat_message
+                GROUP BY cm_chat_room_id
+            ) last_message ON last_message.cm_chat_room_id = cr.cr_id
+        </if>
         WHERE (cr.cr_seller_id = #{userId} OR cr.cr_buyer_id = #{userId})
         <!--  원래 userId로 전채 채팅방을 조회하는 거지만, roodId가 주어진 경우에는 특정 채팅방을 조회  -->
         <if test="roomId != null">
             AND cr.cr_id = #{roomId}
         </if>
-        <!--  생성 역순으로 정렬  -->
-        ORDER BY cr.cr_created_at DESC, cr.cr_id DESC
+        <if test="roomId == null">
+            ORDER BY COALESCE(last_message.last_sent_at, cr.cr_created_at) DESC, cr.cr_id DESC
+        </if>
     </select>
     <!--  roomId로 메시지들 조회  -->
     <select id="findChatMessageByRoomId" resultType="com.fliq.fliq.chat.ChatMessageDTO">

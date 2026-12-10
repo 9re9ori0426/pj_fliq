@@ -7,7 +7,7 @@
     <c:param name="box" value="${isTradeReceiver ? 'received' : 'sent'}"/>
 </c:url>
 <section class="trade-page" aria-labelledby="trade-title">
-    <a class="trade-back" href="<c:out value='${offersUrl}'/>">← 제안함으로 돌아가기</a>
+    <a class="fliq-button trade-back" href="<c:out value='${offersUrl}'/>">← 제안함</a>
     <header class="trade-heading trade-heading--status">
         <div>
             <h1 id="trade-title">물물교환 제안 상세</h1>
