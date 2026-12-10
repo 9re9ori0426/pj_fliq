@@ -3,10 +3,16 @@
 -- USERS 테이블 Sample Data
 insert into USERS values (USERS_SEQ.nextval, 'user1@fliq.com', 'user1password', 'user1');
 update users set U_PASSWORD = 'user1pw' where U_NICKNAME = 'user1';
+update USERS set U_NICKNAME = 'dw1' where U_NICKNAME = 'user1';
+update USERS set U_PASSWORD = 'dw1pw' where U_NICKNAME = 'dw1';
 insert into USERS values (USERS_SEQ.nextval, 'user2@fliq.com', 'user2password', 'user2');
 update USERS set U_PASSWORD = 'user2pw' where U_NICKNAME = 'user2';
+update USERS set U_NICKNAME = 'dw2' where U_NICKNAME = 'user2';
+update USERS set U_PASSWORD = 'dw2pw' where U_NICKNAME = 'dw2';
 insert into USERS values (USERS_SEQ.nextval, 'user3@fliq.com', 'user3password', 'user3');
 update USERS set U_PASSWORD = 'user3pw' where U_NICKNAME = 'user3';
+update USERS set U_NICKNAME = 'dw3' where U_NICKNAME = 'user3';
+update USERS set U_PASSWORD = 'dw3pw' where U_NICKNAME = 'dw3';
 
 -- CATEGORY 테이블 Sample Data
 insert into CATEGORY values (CATEGORY_SEQ.nextval, 'category1');

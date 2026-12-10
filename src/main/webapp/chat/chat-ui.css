@@ -175,6 +175,30 @@
     padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
+/* 채팅방에서만 헤더와 채팅 본문을 첫 화면에 배치 */
+.fliq-page:has(.chat-shell--conversation) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) 0;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+}
+
+.fliq-page:has(.chat-shell--conversation) > .fliq-main {
+    min-height: 0;
+    padding-block: 0;
+}
+
+.fliq-page:has(.chat-shell--conversation) .chat-shell--conversation {
+    height: 100%;
+    min-height: 0;
+}
+
+/* 첫 화면 바로 아래에서 푸터 시작 */
+.fliq-page:has(.chat-shell--conversation) > .fliq-footer {
+    align-self: start;
+}
+
 .chat-product {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -227,6 +251,7 @@
     min-height: 0;
     padding: clamp(12px, 3vw, 24px);
     overflow-y: auto;
+    scrollbar-width: none;
     overscroll-behavior-y: contain;
 }
 
