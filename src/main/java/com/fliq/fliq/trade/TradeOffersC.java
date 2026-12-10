@@ -54,6 +54,8 @@ public class TradeOffersC extends HttpServlet {
             request.setAttribute("content", "/trade/trade-offer-detail.jsp");
         }
 
+        // 공통 레이아웃에서 교환 화면 전용 CSS를 불러온다.
+        request.setAttribute("pageCss", "/css/trade.css");
         request.getRequestDispatcher("index.jsp").forward(request, response);
     }
 
