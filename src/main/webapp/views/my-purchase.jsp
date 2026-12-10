@@ -23,7 +23,7 @@
                             </c:url>
                         </c:when>
                         <c:when test="${auctionWin}">
-                            <c:url var="detailUrl" value="/auction-detail">
+                            <c:url var="detailUrl" value="/pay">
                                 <c:param name="productId" value="${order.o_product_id}"/>
                             </c:url>
                         </c:when>
@@ -88,7 +88,7 @@
                                 <%-- 연결할 상세 화면에 맞춰 링크 문구를 표시한다. --%>
                             <footer class="purchase-row__footer">
                                 <a class="purchase-row__link" href="${detailUrl}">
-                                        ${tradeEntry ? '교환 상세 보기' : (auctionWin ? '경매 상세 보기' : '주문 상세 보기')}
+                                        ${tradeEntry ? '교환 상세 보기' : (auctionWin ? '결제하기' : '주문 상세 보기')}
                                         <span aria-hidden="true">›</span>
                                 </a>
                             </footer>
