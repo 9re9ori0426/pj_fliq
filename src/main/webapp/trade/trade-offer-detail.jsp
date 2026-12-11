@@ -1,5 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <%-- 로그인한 회원이 제안을 받은 경우와 보낸 경우를 나눠 상품 방향을 정한다. --%>
@@ -33,6 +34,10 @@
                     <p class="trade-item__title">
                         <c:out value="${isTarget ? offer.target_title : offer.offered_title}"/>
                     </p>
+                    <p class="trade-muted">
+                        <fmt:formatNumber value="${isTarget ? offer.target_price : offer.offered_price}"
+                                          pattern="#,##0"/>원
+                    </p>
                 </div>
 
                 <div class="trade-thumb">
@@ -57,13 +62,16 @@
                 <c:choose>
                     <c:when test="${isTradeReceiver}">
                         <button class="fliq-button fliq-button--primary" type="submit" name="action" value="accept"
-                                onclick="return confirm('교환을 수락하시겠습니다?');">수락</button>
+                                onclick="return confirm('교환을 수락하시겠습니다?');">수락
+                        </button>
                         <button class="fliq-button" type="submit" name="action" value="reject"
-                                onclick="return confirm('교환을 거절하시겠습니다?');">거절</button>
+                                onclick="return confirm('교환을 거절하시겠습니다?');">거절
+                        </button>
                     </c:when>
                     <c:otherwise>
                         <button class="fliq-button trade-button--danger" type="submit" name="action" value="withdraw"
-                                onclick="return confirm('교환을 철회하시겠습니다?');">철회</button>
+                                onclick="return confirm('교환을 철회하시겠습니다?');">철회
+                        </button>
                     </c:otherwise>
                 </c:choose>
             </form>

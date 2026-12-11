@@ -49,6 +49,7 @@
     <sql id="tradeOfferDetail">
         SELECT t.to_id, t.to_sender_id, t.to_receiver_id, t.to_status, t.to_target_product_id, t.to_offered_product_id,
                 target.p_title AS target_title, offered.p_title AS offered_title,
+                target.p_sale_price AS target_price, offered.p_sale_price AS offered_price,
                 target_image.pi_storage AS target_image, offered_image.pi_storage AS offered_image,
                 sender.u_nickname AS sender_nickname, receiver.u_nickname AS receiver_nickname,
                 CASE t.to_status

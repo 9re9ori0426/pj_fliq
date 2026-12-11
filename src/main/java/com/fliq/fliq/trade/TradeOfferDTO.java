@@ -25,4 +25,6 @@ public class TradeOfferDTO {
     private String status_label;    // 교환 상태
     private String target_image;
     private String offered_image;
+    private long target_price;
+    private long offered_price;
 }
