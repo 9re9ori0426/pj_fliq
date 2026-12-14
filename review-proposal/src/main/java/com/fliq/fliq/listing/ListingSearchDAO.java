@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ListingSearchDAO {
@@ -19,7 +20,7 @@ public class ListingSearchDAO {
     public void recentProducts(HttpServletRequest request) throws IOException {
         SqlSession ss = MyBatisDB.connect();
         try {
-            List<ListingSearchDTO> products = ss.selectList("fliqSql.recentProducts");
+            List<ListingSearchDTO> products = ss.selectList("productMapper.recentProducts");
 
             // 최근 상품 목록을 index.jsp에서 읽을 수 있게 담아 둔다.
             request.setAttribute("products", products);
@@ -27,6 +28,14 @@ public class ListingSearchDAO {
             ss.close();
         }
     }
+    public void listProducts(HttpServletRequest request, String saleType) throws IOException {
+        try (SqlSession session = MyBatisDB.connect()) {
+            List<ListingSearchDTO> products = session.selectList(
+                    "productMapper.listProducts", Collections.singletonMap("saleType", saleType));
+            request.setAttribute("products", products);
+        }
+    }
+
     public void listingSearch(HttpServletRequest request) throws IOException {
         String keyword = request.getParameter("keyword");
             // 검색어 없이 검색한 경우 빈 목록 전달
@@ -43,7 +52,7 @@ public class ListingSearchDAO {
             SqlSession ss = MyBatisDB.connect();
             try {
                 // 매퍼 ID는 namespace.selectId 형식이다. pattern은 SQL의 #{pattern}에 전달한다.
-                products = ss.selectList("fliqSql.searchProducts", pattern);
+                products = ss.selectList("productMapper.searchProducts", pattern);
             } finally {
                 // 조회 중 예외가 발생해도 세션은 닫는다.
                 ss.close();

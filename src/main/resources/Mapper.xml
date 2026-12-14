@@ -3,27 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="fliqSql">
-    <select id="recentProducts"
-    resultType="com.fliq.fliq.listing.ListingSearchDTO">
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
-        FROM product p
-        <!-- 사진이 없는 상품도 목록에 남긴다. -->
-        LEFT JOIN product_image i ON p.p_id = i.pi_product_id
-        WHERE p.p_sale_status != 'DELETED'
-        <!-- 등록 시각이 같으면 상품 번호가 큰 상품을 먼저 표시한다. -->
-        ORDER BY p.p_created_at DESC, p.p_id DESC
-        <!-- 메인에서는 최근 상품을 최대 3개만 조회한다. -->
-        FETCH FIRST 3 ROWS ONLY
-    </select>
-    <select id="searchProducts" parameterType="String" resultType="com.fliq.fliq.listing.ListingSearchDTO">
-        SELECT p.p_id, p.p_title, p.p_sale_type, p.p_sale_price, i.pi_storage
-        FROM product p
-        <!-- 사진이 없는 상품도 목록에 남긴다. -->
-        LEFT JOIN product_image i ON p.p_id = i.pi_product_id
-        WHERE p.p_sale_status != 'DELETED'
-            AND (p.p_title LIKE #{pattern} OR p.p_description LIKE #{pattern})
-        ORDER BY p.p_created_at DESC, p.p_id DESC
-    </select>
+
 
     <!-- 이메일로 회원을 찾아 회원 ID를 조회하는기능.
     이메일에 고유 제약이 있으므로 조회 결과는 최대 한 건
@@ -44,36 +24,7 @@
         FROM users
         WHERE u_email = 'user1@fliq.com'
     </select>
-    <!-- 폼에서 입력한 카테고리 번호가 DB에 있는지 확인한다. -->
-    <select id="countRegisterCategory" parameterType="long" resultType="int">
-        SELECT COUNT(*)
-        FROM category
-        WHERE c_id = #{categoryId}
-    </select>
-    <!-- 상품 정보와 사진 행에서 같은 상품 번호를 사용한다. -->
-    <select id="nextRegisterProductId" resultType="long">
-        SELECT product_seq.NEXTVAL FROM dual
-    </select>
 
-    <insert id="insertProductImage"
-            parameterType="com.fliq.fliq.productregister.ProductRegisterDTO">
-        INSERT INTO product_image (pi_product_id, pi_storage)
-        VALUES (#{p_id}, #{pi_storage})
-    </insert>
-
-    <insert id="insertProduct"
-            parameterType="com.fliq.fliq.productregister.ProductRegisterDTO">
-        INSERT INTO product (
-        p_id, p_users_id, p_category_id, p_sale_type,
-        p_trade_ok, p_title, p_description, p_sale_price
-        )
-        <!-- DAO가 발급받은 상품 번호를 쓰고, 설명이 null이면 문자 타입으로 전달한다. -->
-        VALUES (
-        #{p_id}, #{p_users_id}, #{p_category_id}, 'SALE',
-        #{p_trade_ok}, #{p_title}, #{p_description, jdbcType=VARCHAR},
-        #{p_sale_price}
-        )
-    </insert>
     <!-- DB 컬럼과 DTO 필드의 연결을 명시 -->
     <resultMap id="signupUserMap" type="com.fliq.fliq.signup.SignupDTO">
         <id property="u_id" column="u_id"/>
@@ -100,8 +51,22 @@
         AND u_password = #{u_password}
     </delete>
 
+<!--  이메일 중복체크  -->
     <select id="countUserByEmail" parameterType="string" resultType="int">
         SELECT COUNT(*)
+        FROM users
+        WHERE u_email = #{value, jdbcType=VARCHAR}
+    </select>
+    <!-- 닉네임 중복 확인 -->
+    <select id="countUserByNickname" parameterType="string" resultType="int">
+        SELECT COUNT(*)
+        FROM users
+        WHERE u_nickname = #{value, jdbcType=VARCHAR}
+    </select>
+
+    <!-- 가입 이메일로 로그인 닉네임 조회 -->
+    <select id="findLoginNicknameByEmail" parameterType="string" resultType="string">
+        SELECT u_nickname
         FROM users
         WHERE u_email = #{value, jdbcType=VARCHAR}
     </select>
@@ -113,17 +78,10 @@
         FROM users
         WHERE u_email = #{value, jdbcType=VARCHAR}
     </select>
-<!-- 메세지룸id로 메세지들 조회 (생성 시간별로 정렬, 시간이 같으면 id로 정렬) -->
-    <select id="findChatMessagesByRoomId" resultType="com.fliq.fliq.chat.ChatMessageDTO">
-        SELECT cm_id, cm_sender_id, cm_text_body
-        FROM chat_message
-        WHERE cm_chat_room_id = #{roomId}
-        ORDER BY cm_created_at, cm_id
-    </select>
-<!--  -->
-    <select id="findChatRoomByRoomId" resultType="com.fliq.fliq.chat.ChatRoomDTO">
-        SELECT cr_id, cr_product_id, cr_seller_id, cr_buyer_id
-        FROM chat_room
-        WHERE cr_id = #{roomId}
+<!--  로그인시도한 유저받아서 로그인하는거  -->
+    <select id="selectLoginUser" parameterType="string" resultMap="signupUserMap">
+        SELECT u_id, u_nickname, u_password
+        FROM users
+        WHERE u_nickname = #{value, jdbcType=VARCHAR}
     </select>
 </mapper>

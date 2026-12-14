@@ -11,4 +11,6 @@ public class ChatMessageDTO {
     private long cm_id;
     private long cm_sender_id;
     private String cm_text_body;
+    private String sender_nickname;
+    private String sent_at;
 }

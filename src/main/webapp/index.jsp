@@ -1,39 +1,52 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FLIQ</title>
-    <link rel="stylesheet" href="css/home.css">
-    <%-- 상품 목록 스타일은 공통 홈 스타일 다음에 불러온다. --%>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css?ui=4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/product-list.css?ui=5">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/fliq-theme.css?ui=7">
+    <%-- 컨트롤러가 지정한 화면 전용 CSS를 공통 CSS 뒤에 불러온다. --%>
+    <c:if test="${not empty requestScope.pageCss}">
+        <link rel="stylesheet" href="<c:url value='${requestScope.pageCss}'/>">
+    </c:if>
+    <%-- 소개 배너가 있는 홈 화면에서만 홈 테마를 적용한다. --%>
+    <c:if test="${empty keyword and empty content and not saleOnly and not requestScope.myProducts}">
+        <link rel="stylesheet" href="<c:url value='/css/home-storefront.css?ui=1'/>">
+    </c:if>
 </head>
 <body>
-
 <div class="fliq-page">
     <header class="fliq-header">
         <a id="home" class="fliq-logo" href="home" aria-label="FLIQ 홈">FLIQ</a>
 
-
-        <%-- 검색창과 버튼을 같은 폼에 두고 ListingSearchC로 보낸다. --%>
-        <form class="fliq-search" action="product-listing">
+        <form class="fliq-search" action="product-search">
             <label class="fliq-visually-hidden" for="keyword">상품명 또는 설명 검색</label>
-            <input id="keyword" type="text" name="keyword" placeholder="상품명 또는 설명 검색">
+
+                        <%-- 검색 결과에서도 입력한 검색어를 보여 준다. --%>
+            <input id="keyword" type="text" name="keyword"
+                   placeholder="상품명 또는 설명 검색"
+                   value="<c:out value='${keyword}'/>">
+
             <button id="search" class="fliq-button fliq-button--primary">검색</button>
         </form>
 
         <nav class="fliq-account" aria-label="회원 메뉴">
-            <%-- 로그인 코드가 세션에 저장한 user로 회원 메뉴를 구분한다. --%>
             <c:choose>
                 <c:when test="${not empty sessionScope.user}">
                     <span><c:out value="${sessionScope.user.u_nickname}"/>님</span>
-                    <a class="fliq-button" href="product-register">상품 등록</a>
+                    <a class="fliq-button" href="chatRoom">채팅방</a>
+                    <a class="fliq-button" href="trade-offers">물물교환</a>
+                    <a class="fliq-button fliq-button--primary" href="product-register">상품 등록</a>
+                    <a class="fliq-button" href="${pageContext.request.contextPath}/my-products">
+                        내 상품 관리
+                    </a>
 
                     <%-- 로그인 컨트롤러에 로그아웃 요청을 보낸다. --%>
                     <form action="login" method="post">
-                        <button class="fliq-button"
-                                name="action" value="logout">로그아웃</button>
+                        <button class="fliq-button" name="action" value="logout">로그아웃</button>
                     </form>
                 </c:when>
                 <c:otherwise>
@@ -44,89 +57,67 @@
         </nav>
     </header>
 
-    <main class="fliq-main">
-        <section class="fliq-hero" aria-labelledby="hero-title">
-            <h1 id="hero-title">사고 · 입찰하고 · 바꾸다</h1>
-            <p>일반판매와 경매 상품을 둘러보고 1:1 교환을 제안해 보세요.</p>
-            <a id="browse-products" class="fliq-button fliq-button--primary"
-               href="products">상품 둘러보기</a>
-        </section>
+    <jsp:include page="/main-content.jsp" />
 
+    <footer class="fliq-footer">
+        <div class="fliq-footer__inner">
+            <section class="fliq-footer__brand" aria-label="FLIQ 소개">
+                <a class="fliq-footer__logo" href="<c:url value='/home'/>">FLIQ</a>
+                <p>중고 상품을 사고, 팔고, 교환하는 곳</p>
+            </section>
 
-        <nav class="fliq-filters" aria-label="판매 방식">
-            <a id="filter-all" class="fliq-button fliq-button--primary"
-               href="product">전체</a>
-            <a id="filter-sale" class="fliq-button fliq-filter-sale"
-               href="sell">일반판매</a>
-            <a id="filter-auction" class="fliq-button fliq-filter-auction"
-               href="auction">경매</a>
-        </nav>
+            <nav class="fliq-footer__group" aria-labelledby="footer-market-title">
+                <h2 id="footer-market-title">상품 둘러보기</h2>
+                <ul>
+                    <li><a href="<c:url value='/home'/>#product-list">전체 상품</a></li>
+                    <li><a href="<c:url value='/sell'/>#product-list">일반판매</a></li>
+                    <li><a href="<c:url value='/auction'/>">경매</a></li>
+                </ul>
+            </nav>
 
-        <section class="fliq-product-list" aria-labelledby="recent-title">
-            <h2 id="recent-title" class="fliq-section-title">
-                <%-- 검색어가 있으면 검색 결과 건수를, 홈에서는 최근 등록 상품 제목을 표시한다. --%>
-                <c:choose>
-                    <c:when test="${not empty keyword}">
-                        ‘<c:out value="${keyword}" />’ 검색 결과 <c:out value="${resultCount}" />건
-                    </c:when>
-                    <c:otherwise>
-                        최근 등록 상품
-                    </c:otherwise>
-                </c:choose>
-            </h2>
+            <nav class="fliq-footer__group" aria-labelledby="footer-account-title">
+                <h2 id="footer-account-title">내 거래</h2>
+                <ul>
+                    <li><a href="<c:url value='/my-products'/>">등록 상품 관리</a></li>
+                    <li><a href="<c:url value='/my-products?tab=purchases'/>">구매 목록</a></li>
+                </ul>
+            </nav>
+        </div>
 
-            <%-- 상품 최대 3개까지만 보여주게끔 표시 상품쪽에선
-            request.setAttribute("products", products);
-            request.getRequestDispatcher("/index.jsp").forward(request, response);
-            로 넘겨주면 됨--%>
-            <div class="fliq-product-grid">
-                <%-- 메인과 검색에서 받은 상품 목록을 같은 카드로 표시한다. --%>
-                <c:forEach var="product" items="${products}">
-                    <article class="fliq-card">
-                        <div class="fliq-card__thumbnail">
-                            <c:choose>
-                                <c:when test="${not empty product.pi_storage}">
-                                    <%-- DB에 저장한 경로 앞에 FLIQ 배포 주소를 붙인다. --%>
-                                    <c:url var="productImageUrl" value="/${product.pi_storage}"/>
-                                    <img class="fliq-card__image"
-                                         src="<c:out value='${productImageUrl}'/>"
-                                         alt="<c:out value='${product.p_title}'/>">
-                                </c:when>
-                                <c:otherwise>
-                                    <span>사진 없음</span>
-                                </c:otherwise>
-                            </c:choose>
-                        </div>
-                        <div class="fliq-card__body">
-                            <h3 class="fliq-card__title"><c:out value="${product.p_title}"/></h3>
-                            <c:choose>
-                                <c:when test="${product.p_sale_type eq 'SALE'}">
-                                    <p class="fliq-card__price">
-                                        <%-- 가격을 15,000처럼 세 자리씩 끊어 표시한다. --%>
-                                        <fmt:formatNumber value="${product.p_sale_price}" pattern="#,##0"/>원
-                                    </p>
-                                </c:when>
-                                <c:otherwise>
-                                    <p class="fliq-card__type">경매</p>
-                                </c:otherwise>
-                            </c:choose>
-                        </div>
-                    </article>
-                </c:forEach>
-
-                <c:if test="${empty products}">
-                    <c:choose>
-                        <c:when test="${not empty keyword}">
-                            <p class="fliq-product-list__empty">검색 결과가 없습니다.</p>
-                        </c:when>
-                        <c:otherwise>
-                            <p class="fliq-product-list__empty">등록된 상품이 없습니다.</p>
-                        </c:otherwise>
-                    </c:choose>
-                </c:if>
-            </div>
-        </section>
-    </main>
+        <div class="fliq-footer__bottom">
+            <small>© FLIQ</small>
+            <button type="button" id="doom-open" class="fliq-footer__secret"
+                    aria-label="DOOM 게임 열기" aria-haspopup="dialog"
+                    aria-controls="doom-dialog">···</button>
+        </div>
+    </footer>
 </div>
+
+<%-- 상품 카드가 만들어진 뒤 등장 효과를 연결한다. --%>
+<script defer src="${pageContext.request.contextPath}/js/product-card-motion.js?ui=2"></script>
+<%-- 경매 카운트다운 유저에게 보여주는 로직 --%>
+<script defer src="${pageContext.request.contextPath}/js/auction-countdown.js"></script>
+<dialog id="doom-dialog" class="doom-dialog" aria-labelledby="doom-title">
+    <div class="doom-dialog__bar">
+        <h2 id="doom-title">DOOM</h2>
+
+        <form method="dialog">
+            <button type="submit" autofocus>닫기</button>
+        </form>
+    </div>
+
+    <iframe id="doom-player" class="doom-dialog__player"
+            title="DOOM 게임 화면"
+            sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+            referrerpolicy="no-referrer" allowfullscreen></iframe>
+
+    <p class="doom-dialog__help">
+        게임 화면에서 Play Solo를 누르세요.
+        <a id="doom-link" href="https://silentspacemarine.com/"
+           target="_blank" rel="noopener noreferrer">새 탭에서 열기</a>
+    </p>
+</dialog>
+
+<script defer src="${pageContext.request.contextPath}/js/doom-easter-egg.js"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 package com.fliq.fliq.auction;
 
+import com.fliq.fliq.productregister.ProductRegisterDAO;
+
 import com.fliq.fliq.signup.SignupDAO;
 
 import javax.servlet.ServletException;
@@ -13,7 +15,11 @@ import java.io.IOException;
 public class AuctionC extends HttpServlet {
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-            response.sendRedirect(request.getContextPath() + "/auction");
+        AuctionDAO.ADAO.selectAuctionList(request);
+        // 상품 등록 화면과 같은 카테고리 목록을 제공함.
+        ProductRegisterDAO.selectAllCategory(request);
+        request.setAttribute("content", "/auction/auction.jsp");
+        request.getRequestDispatcher("index.jsp").forward(request, response);
     }
 
     public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {

@@ -1,0 +1,179 @@
+/* 공통 색상·폭과 상세, 회원, 경매, 채팅에서 같이 쓰는 테마를 설정한다. */
+:root {
+    --fliq-blue: #214ab5;
+    --fliq-blue-light: #edf2ff;
+    --fliq-ink: #20251f;
+    --fliq-muted: #566057;
+    --fliq-line: #dce0d8;
+    --fliq-surface: #f2f3ef;
+    --fliq-shadow: 0 3px 12px rgba(30, 40, 30, 0.05);
+    --fliq-panel-line: #dce1dc;
+    --fliq-panel-radius: 16px;
+    --fliq-panel-shadow: 0 2px 6px rgba(29, 43, 36, 0.04);
+    --fliq-layout-width: 1320px;
+    --fliq-layout-gutter: 32px;
+
+    /* 화면이 본문보다 넓을 때 헤더와 푸터의 안쪽 여백에 바깥 여백을 더한다. */
+    --fliq-shell-inset: max(
+            var(--fliq-layout-gutter),
+            calc((100% - var(--fliq-layout-width)) / 2 + var(--fliq-layout-gutter))
+    );
+}
+
+/* 상품 상세·등록·주문 화면의 흰 패널 */
+.sale-detail__summary,
+.sale-detail__description,
+.purchase-confirmation__panel,
+.register-card,
+.fliq-auth .fliq-auth__card {
+    border: 1px solid var(--fliq-panel-line);
+    border-radius: var(--fliq-panel-radius);
+    background-color: #fff;
+    box-shadow: var(--fliq-panel-shadow);
+}
+
+.sale-detail__photo {
+    border-color: var(--fliq-line);
+    border-radius: 12px;
+    background-color: #f2f3ef;
+    box-shadow: var(--fliq-shadow);
+}
+
+.sale-detail__summary h1 {
+    line-height: 1.25;
+    letter-spacing: -0.04em;
+}
+
+.sale-detail__price {
+    margin: 12px 0 20px;
+    color: var(--fliq-ink);
+}
+
+/* 상품 설명 링크를 밑줄이 있는 텍스트로 표시한다. */
+.sale-detail__summary .sale-detail__description-link {
+    min-height: 40px;
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fliq-muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* 일반판매 상세의 거래 버튼 크기를 맞춘다. */
+/* >는 상세 정보 영역 바로 아래에 있는 구매·교환 버튼을 선택한다. */
+.sale-detail--listing .sale-detail__summary > .fliq-button,
+.sale-detail__summary .sale-detail__buy,
+.sale-detail__summary form .fliq-button {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 8px;
+}
+
+.sale-detail__summary form {
+    margin: 8px 0;
+}
+
+.sale-detail__summary .sale-detail__buy {
+    background: var(--fliq-blue);
+    color: #fff;
+}
+
+.purchase-row__amount,
+.purchase-confirmation h1,
+.register-card h1 {
+    color: var(--fliq-ink);
+}
+
+/* 등록·인증 입력창을 같은 모양으로 맞춘다. */
+.register-field input,
+.register-field textarea,
+.register-field select,
+.fliq-auth__field input {
+    border-color: #c9d1c8;
+    border-radius: 7px;
+    background-color: #fff;
+    color: var(--fliq-ink);
+}
+
+/* 입력 중인 항목과 키보드로 선택한 버튼의 위치를 보여준다. */
+.register-field :focus-visible,
+.fliq-auth :focus-visible,
+.fliq-page :focus-visible,
+.sale-detail :focus-visible,
+.purchase-history :focus-visible,
+.fliq-chat :focus-visible {
+    outline: 2px solid var(--fliq-blue);
+    outline-offset: 3px;
+}
+
+/* 로그인·회원가입은 메인과 같은 밝은 배경을 사용한다. */
+body.fliq-auth {
+    background: #f5f5f0;
+}
+
+.fliq-auth__header .fliq-logo {
+    color: var(--fliq-blue);
+}
+
+.fliq-auth__submit {
+    min-height: 48px;
+}
+
+/* 경매 상세는 입찰 가격과 입력란을 한눈에 찾을 수 있게 한다. */
+.auction-detail .auction-panel {
+    border: 1px solid var(--fliq-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--fliq-shadow);
+}
+
+.auction-detail .auction-price {
+    color: var(--fliq-ink);
+    font-weight: 800;
+}
+
+.auction-detail .auction-bid-row input {
+    border-color: #c9d1c8;
+    border-radius: 7px;
+}
+
+/* 입찰 가능한 버튼에만 브랜드 색상을 적용한다. */
+.auction-detail .auction-bid-row button[type="submit"]:enabled {
+    border-color: var(--fliq-blue);
+    border-radius: 7px;
+    background: var(--fliq-blue);
+    color: #fff;
+}
+
+/* 채팅 페이지에만 적용해 다른 화면의 목록과 버튼에 영향을 주지 않는다. */
+body.fliq-chat {
+    background: #fafaf7;
+    color: var(--fliq-ink);
+}
+
+.fliq-chat .chat-product,
+.fliq-chat .chat-history {
+    border-color: var(--fliq-line);
+    background-color: #fff;
+}
+
+.fliq-chat .message-mine .message-bubble {
+    background: var(--fliq-blue);
+    color: #fff;
+}
+
+.fliq-chat .message-other .message-bubble {
+    background: #eef1eb;
+    color: var(--fliq-ink);
+}
+
+@media (max-width: 760px) {
+    :root {
+        --fliq-layout-gutter: 16px;
+    }
+
+    .fliq-auth__card {
+        padding: 24px 18px;
+    }
+}

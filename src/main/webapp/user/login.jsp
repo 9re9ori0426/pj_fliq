@@ -1,55 +1,44 @@
+
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>로그인 | FLIQ</title>
-    <%-- 공통 스타일 다음에 로그인·회원가입 스타일을 불러온다. --%>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/home.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/auth.css">
-</head>
-<body class="fliq-auth">
-<div class="fliq-auth__shell">
-    <header class="fliq-auth__header">
-        <a class="fliq-logo" href="${pageContext.request.contextPath}/home" aria-label="FLIQ 홈">FLIQ</a>
-    </header>
+<link rel="stylesheet" href="<c:url value='/css/auth.css'/>">
+<div class="fliq-auth">
+    <div class="fliq-auth__shell">
+        <aside class="fliq-auth__intro" aria-label="FLIQ 소개">
+            <div class="fliq-auth__photo" aria-hidden="true"></div>
+            <div class="fliq-auth__intro-copy">
+                <strong>사고 · 입찰하고 · 바꾸다</strong>
+                <p>일반판매와 경매 매물을 한곳에서 살펴보세요.</p>
+            </div>
+        </aside>
 
-    <main class="fliq-auth__card">
-        <h1 class="fliq-auth__title">로그인</h1>
+        <section class="fliq-auth__card" aria-labelledby="auth-title">
+            <h1 id="auth-title" class="fliq-auth__title">로그인</h1>
 
-<form action="<c:url value='/login'/>" method="post">
-    <input type="hidden" name="returnTo" value="<c:out value='${returnTo}'/>">
-    이메일 <input type="text" name="u_email" autocomplete="username"><br>
-    비밀번호 <input type="password" name="u_password" autocomplete="current-password"><br>
-    <button type="submit">로그인</button>
-</form>
-        <%-- 로그인 실패 메시지는 같은 요청으로 전달받아 표시한다. --%>
-        <c:if test="${not empty msg}">
-            <p class="fliq-auth__message" role="alert"><c:out value="${msg}"/></p>
-        </c:if>
 
-        <form class="fliq-auth__form" action="${pageContext.request.contextPath}/login" method="post">
-            <label class="fliq-auth__field">
-                이메일
-                <input type="text" name="u_email" autocomplete="username">
-            </label>
+            <%-- 로그인 실패 메시지는 같은 요청으로 전달받아 표시한다. --%>
+            <c:if test="${not empty msg}">
+                <p class="fliq-auth__message" role="alert"><c:out value="${msg}"/></p>
+            </c:if>
 
-            <label class="fliq-auth__field">
-                비밀번호
-                <input type="password" name="u_password" autocomplete="current-password">
-            </label>
+            <form class="fliq-auth__form" action="login" method="post">
+                <label class="fliq-auth__field">
+                    닉네임
+                    <input type="text" name="u_nickname" autocomplete="username" placeholde r="가입한 닉네임">
+                </label>
 
-            <button type="submit" class="fliq-button fliq-button--primary fliq-auth__submit">로그인</button>
-        </form>
+                <label class="fliq-auth__field">
+                    비밀번호
+                    <input type="password" name="u_password" autocomplete="current-password" placeholder="비밀번호 입력">
+                </label>
 
-        <p class="fliq-auth__footer">
-            아직 계정이 없나요?
-            <a href="${pageContext.request.contextPath}/sign-up">회원가입</a>
-        </p>
-    </main>
+                <button type="submit" class="fliq-button fliq-button--primary fliq-auth__submit">로그인</button>
+            </form>
+
+            <div class="fliq-auth__footer">
+                <span>아직 계정이 없나요? <a href="<c:url value='/sign-up'/>">회원가입</a></span>
+                <span>아이디를 잊어버리셨나요? <a href="<c:url value='/find-id'/>">아이디 찾기</a></span>
+            </div>
+        </section>
+    </div>
 </div>
-</body>
-</html>
-
